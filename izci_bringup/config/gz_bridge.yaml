@@ -1,0 +1,41 @@
+# Gazebo simülasyon saati: use_sim_time=true olan tüm ROS 2 node'larını senkron tutar
+- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS  # Gazebo üretir -> ROS 2 okur
+
+# Hız komutu (doğrusal x ve açısal z): klavye/kontrolcüden Gazebo'daki DiffDrive'a gider
+- ros_topic_name: "/cmd_vel"
+  gz_topic_name: "/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ  # ROS 2 gönderir -> Gazebo uygular
+
+# Tekerlek odometrisi: DiffDrive'ın hesapladığı tahmini konum ve hız verisi
+- ros_topic_name: "/odom"
+  gz_topic_name: "/odom"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+# Koordinat dönüşümleri: odom -> base_footprint transformunu ROS 2 TF ağacına aktarır
+- ros_topic_name: "/tf"
+  gz_topic_name: "/tf"
+  ros_type_name: "tf2_msgs/msg/TFMessage"
+  gz_type_name: "gz.msgs.Pose_V"
+  direction: GZ_TO_ROS
+
+# Eklem durumları: sol/sağ tekerlek açısı ve hızı (enkoder verisi + RViz'de tekerlek dönüşü için)
+- ros_topic_name: "/joint_states"
+  gz_topic_name: "/joint_states"
+  ros_type_name: "sensor_msgs/msg/JointState"
+  gz_type_name: "gz.msgs.Model"
+  direction: GZ_TO_ROS
+
+# Taktik MEMS IMU (100 Hz): açısal hız ve doğrusal ivme (ileride EKF sensör füzyonu için)
+- ros_topic_name: "/imu/data"
+  gz_topic_name: "/imu/data"
+  ros_type_name: "sensor_msgs/msg/Imu"
+  gz_type_name: "gz.msgs.IMU"
+  direction: GZ_TO_ROS

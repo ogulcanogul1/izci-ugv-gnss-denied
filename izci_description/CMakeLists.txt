@@ -12,7 +12,7 @@ find_package(xacro REQUIRED)
 find_package(robot_state_publisher REQUIRED)
 
 install(
-  DIRECTORY urdf launch rviz DESTINATION share/${PROJECT_NAME}
+  DIRECTORY urdf launch rviz worlds DESTINATION share/${PROJECT_NAME}
 )
 
 if(BUILD_TESTING)
