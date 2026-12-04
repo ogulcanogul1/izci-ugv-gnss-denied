@@ -1,0 +1,19 @@
+# ROS 2 build artifacts
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# ROS bags & temporary files
+*.bag
+*.db3
+*.mcap
+.vscode/
+
+# Personal / planning docs (never commit)
+ika_gnss_denied_proje_plani.md
+package_create.md
