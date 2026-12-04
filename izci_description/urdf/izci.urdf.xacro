@@ -1,0 +1,14 @@
+<?xml version="1.0"?>                                                                                                      
+<robot name="izci_ugv" xmlns:xacro="http://www.ros.org/wiki/xacro">                                                        
+                                                                                                                            
+                                                        
+    <xacro:arg name="is_sim" default="true"/>                                                                                
+    <xacro:arg name="terrain_mu" default="1.0"/>                                                                             
+                                                                                                                            
+    <!-- Atalet makroları -->                                                                                                
+    <xacro:include filename="$(find izci_description)/urdf/izci_inertial_macros.xacro"/>                                     
+                                                                                                                            
+    <!-- Ana mekanik yapı (link'ler, eklemler, geometri, atalet) -->                                                         
+    <xacro:include filename="$(find izci_description)/urdf/izci_core.xacro"/>                                                
+                                                                                                                            
+</robot>   
