@@ -122,10 +122,3 @@ rcl_interfaces::msg::SetParametersResult DifferentialController::parametersCallb
 
 }  // namespace izci_controller
 
-int main(int argc, char * argv[])
-{
-  rclcpp::init(argc, argv);
-  rclcpp::spin(std::make_shared<izci_controller::DifferentialController>());
-  rclcpp::shutdown();
-  return 0;
-}

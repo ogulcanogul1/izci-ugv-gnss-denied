@@ -34,14 +34,18 @@ ament_target_dependencies(wheel_odometry_node
       tf2_geometry_msgs                                                                                                                   
 )
 
-add_executable(differential_controller_node src/differential_controller.cpp)
-ament_target_dependencies(differential_controller_node
+# Yeniden kullanılabilir ve GTest ile doğrudan test edilebilir kinematik kütüphanesi
+add_library(differential_controller_lib src/differential_controller.cpp)
+ament_target_dependencies(differential_controller_lib
   rclcpp
   std_msgs
   geometry_msgs
   rcl_interfaces
 )
-target_link_libraries(differential_controller_node Eigen3::Eigen)
+target_link_libraries(differential_controller_lib Eigen3::Eigen)
+
+add_executable(differential_controller_node src/differential_controller_main.cpp)
+target_link_libraries(differential_controller_node differential_controller_lib)
 
 install(TARGETS
   system_heartbeat_node
@@ -60,15 +64,15 @@ install(DIRECTORY config launch
 )
 
 if(BUILD_TESTING)
-  find_package(ament_lint_auto REQUIRED)
-  # the following line skips the linter which checks for copyrights
-  # comment the line when a copyright and license is added to all source files
-  set(ament_cmake_copyright_FOUND TRUE)
-  # the following line skips cpplint (only works in a git repo)
-  # comment the line when this package is in a git repo and when
-  # a copyright and license is added to all source files
-  set(ament_cmake_cpplint_FOUND TRUE)
-  ament_lint_auto_find_test_dependencies()
+  find_package(ament_cmake_gtest REQUIRED)
+
+  ament_add_gtest(test_differential_controller test/test_differential_controller.cpp)
+  target_link_libraries(test_differential_controller differential_controller_lib)
+  ament_target_dependencies(test_differential_controller
+    rclcpp
+    std_msgs
+    geometry_msgs
+  )
 endif()
 
 ament_package()
