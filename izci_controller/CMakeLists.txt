@@ -22,9 +22,24 @@ find_package(tf2_geometry_msgs REQUIRED)
 add_executable(system_heartbeat_node src/system_heartbeat_node.cpp)
 ament_target_dependencies(system_heartbeat_node rclcpp std_msgs)
 
+add_executable(wheel_odometry_node src/wheel_odometry_node.cpp) 
+ament_target_dependencies(wheel_odometry_node                                                                                         
+      rclcpp                                                                                                                              
+      sensor_msgs                                                                                                                         
+      nav_msgs                                                                                                                            
+      tf2                                                                                                                                 
+      tf2_geometry_msgs                                                                                                                   
+)
+
 install(TARGETS
   system_heartbeat_node
+  wheel_odometry_node
   DESTINATION lib/${PROJECT_NAME}
+)
+
+# config/ (YAML) ve launch/ dosyalarını paket share dizinine kur
+install(DIRECTORY config launch
+  DESTINATION share/${PROJECT_NAME}
 )
 
 if(BUILD_TESTING)

@@ -1,0 +1,51 @@
+# ros2_control ana yöneticisi: tüm controller'ların döngü hızını ve tiplerini belirler
+controller_manager:
+  ros__parameters:
+    # Kontrol döngüsü frekansı (Hz) — taktik UGV için 100 Hz endüstri standardıdır
+    update_rate: 100
+
+    # Donanımdan okunan position/velocity verilerini /joint_states topiğine yayınlar
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    # Bizim C++ kinematik kontrolcümüzün (Faz 4) [sağ, sol] rad/s komut göndereceği hız kontrolcüsü
+    simple_velocity_controller:
+      type: velocity_controllers/JointGroupVelocityController
+
+    # İsteğe bağlı referans kontrolcü (use_custom_controller:=false ile açılabilir)
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+# simple_velocity_controller düğümünün parametreleri (üst ad YAML anahtarıyla birebir aynı olmalı!)
+simple_velocity_controller:
+  ros__parameters:
+    # Arayüz sözleşmesi sırası: indeks 0 = sağ tekerlek, indeks 1 = sol tekerlek
+    joints:
+      - wheel_right_joint
+      - wheel_left_joint
+
+# Hazır referans diff_drive_controller parametreleri (İZCİ fiziksel sabitleriyle)
+diff_drive_controller:
+  ros__parameters:
+    # Sol ve sağ tahrik eklemlerinin URDF'deki tam adları
+    left_wheel_names: ["wheel_left_joint"]
+    right_wheel_names: ["wheel_right_joint"]
+    # Tekerlek iz genişliği L (m) ve yarıçap r (m)
+    wheel_separation: 0.390
+    wheel_radius: 0.080
+    # Odometri ve TF frame adları (REP-105 standardı)
+    odom_frame_id: odom
+    base_frame_id: base_footprint
+    # Odometri yayın frekansı (Hz)
+    publish_rate: 50.0
+    # ROS 2 Jazzy standardı: TwistStamped mesaj tipini kullan
+    use_stamped_vel: true
+    # Komut kesilirse aracın durma zaman aşımı (saniye)
+    cmd_vel_timeout: 0.5
+    # Çizgisel ve açısal hız güvenlik sınırları (İZCİ tasarım sabitleri)
+    linear.x.has_velocity_limits: true
+    linear.x.max_velocity: 1.2
+    linear.x.min_velocity: -1.2
+    angular.z.has_velocity_limits: true
+    angular.z.max_velocity: 2.0
+    angular.z.min_velocity: -2.0
