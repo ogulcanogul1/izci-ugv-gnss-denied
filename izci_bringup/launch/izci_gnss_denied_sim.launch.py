@@ -21,11 +21,22 @@ def _launch_setup(context, *args, **kwargs):
     duration_sec = float(LaunchConfiguration('duration_sec').perform(context))
 
     # Arazi profiline göre dünya dosyası, sürtünme katsayısı ve patinaj gürültüsü
-    terrain_mu = '0.35' if terrain == 'soil' else '1.0'
-    slip_noise_std = 0.025 if terrain == 'soil' else 0.005
-    world_filename = (
-        'loose_soil_terrain.sdf' if terrain == 'soil' else 'asphalt_proving_ground.sdf'
-    )
+    if terrain == 'rough':
+        terrain_mu = '0.45'
+        slip_noise_std = 0.030
+        world_filename = 'rough_terrain.sdf'
+    elif terrain == 'split_mu':
+        terrain_mu = '0.50'
+        slip_noise_std = 0.025
+        world_filename = 'split_mu_proving_ground.sdf'
+    elif terrain == 'soil':
+        terrain_mu = '0.35'
+        slip_noise_std = 0.025
+        world_filename = 'loose_soil_terrain.sdf'
+    else:
+        terrain_mu = '1.0'
+        slip_noise_std = 0.005
+        world_filename = 'asphalt_proving_ground.sdf'
 
     bringup_share = get_package_share_directory('izci_bringup')
     ctrl_share = get_package_share_directory('izci_controller')
@@ -156,11 +167,11 @@ def _launch_setup(context, *args, **kwargs):
 
 def generate_launch_description():
     return LaunchDescription([
-        # Arazi tipi: 'asphalt' (yüksek tutunma) veya 'soil' (gevşek toprak / yüksek kayma)
+        # Arazi tipi: 'asphalt', 'soil', 'split_mu' (asimetrik) veya 'rough' (3B mesh)
         DeclareLaunchArgument(
             name='terrain',
             default_value='soil',
-            description='Terrain friction profile: asphalt or soil',
+            description='Terrain profile: asphalt, soil, split_mu, or rough',
         ),
         # Devriye manevrası: 'figure8', 'square', 'slalom' veya 'none' (manuel teleop)
         DeclareLaunchArgument(

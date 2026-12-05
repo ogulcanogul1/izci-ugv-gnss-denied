@@ -75,6 +75,26 @@ flowchart TD
 ![Yörünge Karşılaştırması](docs/results/trajectory_comparison.png)
 ![Zamana Bağlı Konum Hatası](docs/results/error_over_time.png)
 
+---
+
+## Otomatik V&V (Verification & Validation) Senaryo Matrisi
+
+Tek komutla (`python3 izci_mission_eval/scripts/run_vv_suite.py`) 4 ayrı Gazebo Harmonic parkurunda (3B 18.432 üçgenli sürekli engebeli mesh, Split-$\mu$ asimetrik asfalt/çamur pisti ve 3 saniyelik IMU arıza enjeksiyonu dahil) koşulan mühendislik doğrulama raporu ([vv_report.md](docs/results/vv_suite/vv_report.md)):
+
+| ID | Senaryo | Parkur | Arıza Enjeksiyonu | ATE RMSE (Noisy → EKF) | Yaw RMSE (Noisy → EKF) | RPE (EKF) | Sonuç |
+|---|---|---|---|---|---|---|---|
+| **S1** | Düz Hızlanma & Ani Frenleme | `asphalt` | Yok | `0.331 m` → **`0.099 m`** | `11.38°` → **`1.45°`** | `0.0070 m` | **PASS** |
+| **S2** | Yerinde 720° Saf Dönüş | `soil` | Yok | `0.064 m` → **`0.060 m`** | `82.08°` → **`1.32°`** | `0.0084 m` | **PASS** |
+| **S3** | Split-$\mu$ Asimetrik Kayma | `split_mu` | Yok | `0.675 m` → `0.957 m` | `10.72°` → **`1.84°`** | `0.5543 m` | **FAIL (Limit)** |
+| **S4** | 3B Engebeli Mesh + Devriye | `rough` (STL) | **3s IMU Kopması** | `2.338 m` → **`1.639 m`** | `47.16°` → **`37.01°`** | `0.0904 m` | **FAIL (Limit)** |
+
+![V&V Suite 4-Panel Dashboard](docs/results/vv_suite/vv_dashboard.png)
+
+> **V&V Mühendislik Değerlendirmesi (Sınır Analizi):**
+> - **S1 & S2 (PASS):** EKF, 2 tam tur kaygan zemin dönüşünde yönelim hatasını `82.08°`'den `1.32°`'ye (%98.4 iyileştirme) düşürmüştür.
+> - **S3 (Split-$\mu$ Sınırı):** EKF yönelimi `1.84°` ile korusa da, asimetrik çamur şeridinde tekerlek boyuna patinajı `vx` ölçümünü şişirdiği için konum hatası artmıştır (çözüm: görsel odometri / LiDAR odometrisi).
+> - **S4 (3s IMU Kesintisi Sınırı):** 3 saniyelik IMU kopması boyunca EKF çökmeden/NaN üretmeden çalışmayı sürdürmüş ve gürültülü odometriden %30 daha iyi kalmıştır; ancak kesinti sırasında biriken mutlak yaw ofseti, manyetometre veya SLAM loop-closure olmadan gözlemlenemez (*unobservable state*) olduğu için geri alınamamıştır.
+
 > **Mühendislik Notu:** EKF doğrulamasında iki gerçek dünya `robot_localization` tuzağı yakalanıp çözülmüştür:
 > 1. MEMS ivmeölçer bias'ı (`0.05 m/s²`) çift entegrasyonla konumu patlattığı için 2B kara aracında `imu0` yalnızca jiroskop `vyaw` ile beslenmiştir.
 > 2. `/izci/odom_noisy` mesajının `child_frame_id` alanı `base_footprint` olarak standartlaştırılmıştır (ayrı `base_footprint_noisy` kullanılması EKF'in kendi TF'i üzerinden pozitif geri besleme döngüsüne girmesine yol açar).

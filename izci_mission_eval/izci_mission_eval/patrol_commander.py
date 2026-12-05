@@ -31,6 +31,17 @@ class PatrolCommander(Node):
         if elapsed >= self.duration_sec:
             return 0.0, 0.0, True
 
+        if self.maneuver == 'straight_brake':
+            # S1 / S3: Düz hızlanma + ani frenleme + tekrar hızlanma (boyuna/asimetrik kayma)
+            phase = elapsed % 6.0
+            if phase < 4.0:
+                return self.linear_speed, 0.0, False
+            return 0.0, 0.0, False
+
+        if self.maneuver == 'spin_720':
+            # S2: Yerinde saf açısal dönüş (720 derece = 4*pi rad @ 0.8 rad/s -> ~15.7s)
+            return 0.0, 0.8, False
+
         if self.maneuver == 'figure8':
             # İlk yarı sola çember (+w), ikinci yarı sağa çember (-w)
             half = self.duration_sec / 2.0

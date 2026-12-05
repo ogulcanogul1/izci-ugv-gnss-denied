@@ -1,0 +1,111 @@
+[
+  {
+    "id": "S1",
+    "name": "Straight & Brake (Asphalt)",
+    "terrain": "asphalt",
+    "maneuver": "straight_brake",
+    "fault_injection": "None",
+    "status": "PASS",
+    "reasons": [],
+    "metrics": {
+      "total_distance_m": 3.8947327817539468,
+      "raw_rmse_m": 0.3307457926931572,
+      "ekf_rmse_m": 0.0986226750372917,
+      "raw_drift_percent": 14.885150127396601,
+      "ekf_drift_percent": 3.804279417318742,
+      "raw_cep50_m": 0.11789730945697305,
+      "ekf_cep50_m": 0.07582521981551005,
+      "improvement_percent": 70.18172952882065,
+      "raw_rpe_m": 0.016500020335337564,
+      "ekf_rpe_m": 0.007033010327489975,
+      "raw_yaw_rmse_deg": 11.381725914947534,
+      "ekf_yaw_rmse_deg": 1.4454246844315657,
+      "ekf_mean_nees": 0.01143880627233249,
+      "has_nan": false,
+      "num_samples": 634
+    }
+  },
+  {
+    "id": "S2",
+    "name": "In-Place 720 deg Spin (Loose Soil)",
+    "terrain": "soil",
+    "maneuver": "spin_720",
+    "fault_injection": "None",
+    "status": "PASS",
+    "reasons": [],
+    "metrics": {
+      "total_distance_m": 0.00019770042903937478,
+      "raw_rmse_m": 0.06442321391847738,
+      "ekf_rmse_m": 0.05995227414111404,
+      "raw_drift_percent": 49814.72662071562,
+      "ekf_drift_percent": 22912.296192698777,
+      "raw_cep50_m": 0.06941757071245062,
+      "ekf_cep50_m": 0.05738667838498737,
+      "improvement_percent": 6.939951463801506,
+      "raw_rpe_m": 0.006393011301247056,
+      "ekf_rpe_m": 0.008407372692616941,
+      "raw_yaw_rmse_deg": 82.07721347052335,
+      "ekf_yaw_rmse_deg": 1.3174843222097523,
+      "ekf_mean_nees": 0.002720112377227538,
+      "has_nan": false,
+      "num_samples": 844
+    }
+  },
+  {
+    "id": "S3",
+    "name": "Split-Mu Asymmetric Slip (Asphalt/Mud)",
+    "terrain": "split_mu",
+    "maneuver": "straight_brake",
+    "fault_injection": "None",
+    "status": "FAIL",
+    "reasons": [
+      "EKF ATE RMSE 0.957m > 0.3m"
+    ],
+    "metrics": {
+      "total_distance_m": 5.117629161570194,
+      "raw_rmse_m": 0.6753633362509621,
+      "ekf_rmse_m": 0.9569328449885436,
+      "raw_drift_percent": 20.59016906854166,
+      "ekf_drift_percent": 87.94547649386399,
+      "raw_cep50_m": 0.5414815443764213,
+      "ekf_cep50_m": 0.2372172805948165,
+      "improvement_percent": -41.69155973147933,
+      "raw_rpe_m": 0.03886362846308083,
+      "ekf_rpe_m": 0.554337250791756,
+      "raw_yaw_rmse_deg": 10.718494041706538,
+      "ekf_yaw_rmse_deg": 1.8364304644837632,
+      "ekf_mean_nees": 1.2427526848543289,
+      "has_nan": false,
+      "num_samples": 682
+    }
+  },
+  {
+    "id": "S4",
+    "name": "3D Rolling Mesh + 3s IMU Dropout",
+    "terrain": "rough",
+    "maneuver": "figure8",
+    "fault_injection": "3s IMU Dropout",
+    "status": "FAIL",
+    "reasons": [
+      "EKF ATE RMSE 1.639m > 0.5m",
+      "EKF Yaw RMSE 37.01deg > 12.0deg"
+    ],
+    "metrics": {
+      "total_distance_m": 14.027170324231435,
+      "raw_rmse_m": 2.3381553059652322,
+      "ekf_rmse_m": 1.6391489648730577,
+      "raw_drift_percent": 7.376099258195107,
+      "ekf_drift_percent": 2.355944978981477,
+      "raw_cep50_m": 1.0346580062264448,
+      "ekf_cep50_m": 0.33042923529023616,
+      "improvement_percent": 29.895633506843218,
+      "raw_rpe_m": 0.10802917593513586,
+      "ekf_rpe_m": 0.090353946433511,
+      "raw_yaw_rmse_deg": 47.16398816985751,
+      "ekf_yaw_rmse_deg": 37.00500117711896,
+      "ekf_mean_nees": 0.03507389759010874,
+      "has_nan": false,
+      "num_samples": 1507
+    }
+  }
+]
