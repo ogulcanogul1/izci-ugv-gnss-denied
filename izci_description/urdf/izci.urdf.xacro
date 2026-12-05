@@ -15,4 +15,7 @@
         <xacro:include filename="$(find izci_description)/urdf/izci_gazebo.xacro"/>
     </xacro:if>
 
+    <!-- ros2_control donanım soyutlama katmanı (is_sim değerine göre Gazebo veya Mock seçer) -->
+    <xacro:include filename="$(find izci_description)/urdf/izci_ros2_control.xacro"/>
+
 </robot>

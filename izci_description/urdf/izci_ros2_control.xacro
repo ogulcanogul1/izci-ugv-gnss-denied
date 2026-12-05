@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ==================== ros2_control Donanım Arayüzü ==================== -->
+  <!-- type="system": Hem okuma (state) hem yazma (command) yapabilen tam aktüatör sistemi -->
+  <ros2_control name="IzciHardwareSystem" type="system">
+
+    <!-- Simülasyon modu (is_sim:=true): Gazebo Harmonic fizik motoruna bağlanır -->
+    <xacro:if value="$(arg is_sim)">
+      <hardware>
+        <!-- Gazebo Harmonic için resmi ros2_control donanım eklentisi (Classic plugin YASAK) -->
+        <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+      </hardware>
+    </xacro:if>
+
+    <!-- Simülasyon dışı / test modu (is_sim:=false): Gazebo olmadan yazılım testi için sanal donanım -->
+    <xacro:unless value="$(arg is_sim)">
+      <hardware>
+        <!-- Komutları doğrudan duruma yansıtan yerleşik sahte (mock) donanım sürücüsü -->
+        <plugin>mock_components/GenericSystem</plugin>
+        <!-- Komut verilen hızın iç entegrasyonla pozisyon üretmesini sağlar -->
+        <param name="calculate_dynamics">true</param>
+      </hardware>
+    </xacro:unless>
+
+    <!-- Sağ Tahrik Tekerleği Eklemi (izci_core.xacro'daki joint adıyla birebir aynı olmalı!) -->
+    <joint name="wheel_right_joint">
+      <!-- Komut arayüzü: Kontrolcüden motor sürücüsüne açısal hız (rad/s) gönderilir -->
+      <command_interface name="velocity">
+        <!-- Güvenlik paylı alt açısal hız sınırı (-25.0 rad/s, max hesaplanan ~19.9 rad/s) -->
+        <param name="min">-25.0</param>
+        <!-- Güvenlik paylı üst açısal hız sınırı (+25.0 rad/s) -->
+        <param name="max">25.0</param>
+      </command_interface>
+      <!-- Durum arayüzü 1: Encoder toplam açısı (rad) — tekerlek odometrisi için şart -->
+      <state_interface name="position"/>
+      <!-- Durum arayüzü 2: Anlık tekerlek açısal hızı (rad/s) — hız takibi ve diagnostik için -->
+      <state_interface name="velocity"/>
+    </joint>
+
+    <!-- Sol Tahrik Tekerleği Eklemi (izci_core.xacro'daki joint adıyla birebir aynı olmalı!) -->
+    <joint name="wheel_left_joint">
+      <!-- Komut arayüzü: Kontrolcüden motor sürücüsüne açısal hız (rad/s) gönderilir -->
+      <command_interface name="velocity">
+        <!-- Güvenlik paylı alt açısal hız sınırı (-25.0 rad/s) -->
+        <param name="min">-25.0</param>
+        <!-- Güvenlik paylı üst açısal hız sınırı (+25.0 rad/s) -->
+        <param name="max">25.0</param>
+      </command_interface>
+      <!-- Durum arayüzü 1: Encoder toplam açısı (rad) -->
+      <state_interface name="position"/>
+      <!-- Durum arayüzü 2: Anlık tekerlek açısal hızı (rad/s) -->
+      <state_interface name="velocity"/>
+    </joint>
+
+  </ros2_control>
+
+</robot>
