@@ -174,7 +174,7 @@ TEST_F(NoisyOdometryTest, TerrainSlipAndBiasCauseDivergenceAndNoisyTF)
 
   ASSERT_TRUE(last_odom_.has_value());
   EXPECT_EQ(last_odom_->header.frame_id, "odom");
-  EXPECT_EQ(last_odom_->child_frame_id, "base_footprint_noisy");
+  EXPECT_EQ(last_odom_->child_frame_id, "base_footprint");
 
   // Temiz odometri 2 tam tur sonunda tam yaw = 0.0 rad'a döner;
   // gürültülü + kalibrasyon hatalı odometri belirgin şekilde sapmalıdır (> 0.15 rad ~ 8.5 deg)

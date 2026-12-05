@@ -125,10 +125,12 @@ void NoisyOdometryNode::jointStateCallback(const sensor_msgs::msg::JointState::S
   q.normalize();
 
   // 7) nav_msgs/Odometry + anlamlı 6x6 Kovaryans Matrisi (birimler: m^2, rad^2, (m/s)^2, (rad/s)^2)
+  // Kritik kural: Twist hızları aracın gövde çerçevesinde (base_footprint) tanımlıdır;
+  // child_frame_id = "base_footprint" olmalıdır ki robot_localization kendi TF'iyle pozitif geri besleme döngüsüne girmesin!
   nav_msgs::msg::Odometry odom_msg;
   odom_msg.header.stamp = msg->header.stamp;
   odom_msg.header.frame_id = "odom";
-  odom_msg.child_frame_id = "base_footprint_noisy";
+  odom_msg.child_frame_id = "base_footprint";
 
   odom_msg.pose.pose.position.x = x_;
   odom_msg.pose.pose.position.y = y_;

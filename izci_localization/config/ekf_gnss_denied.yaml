@@ -28,26 +28,27 @@ ekf_filter_node:
     world_frame: odom
 
     # ==================== Sensör 1: Gürültülü Tekerlek Odometrisi ====================
-    # Kritik kural: Mutlak (x, y, yaw) false! Yalnızca hızlar (vx, vyaw) beslenir
-    # ki IMU yönelimi düzelttiğinde EKF konumu temiz şekilde yeniden entegre edebilsin.
+    # Kritik kural: Mutlak (x, y, yaw) false! Yalnızca ileri hız (vx), nonholonomic
+    # yan hız kısıtı (vy = 0) ve düşük ağırlıklı vyaw beslenir.
     odom0: /izci/odom_noisy
     odom0_config: [false, false, false,   # x, y, z (mutlak konum KAPALI)
                    false, false, false,   # roll, pitch, yaw (mutlak açı KAPALI)
                    true,  false, false,   # vx (ileri hız AÇIK), vy, vz
-                   false, false, true,    # vroll, vpitch, vyaw (düşük ağırlıkla AÇIK)
+                   false, false, true,    # vroll, vpitch, vyaw (yüksek varyanslı -> IMU baskın)
                    false, false, false]   # ax, ay, az
     odom0_queue_size: 10
     odom0_differential: false
     odom0_relative: false
 
     # ==================== Sensör 2: Taktik MEMS IMU (Frame Standardize) ====================
-    # Jiroskop yaw hızı (vyaw) + doğrusal ileri ivme (ax) beslenir.
+    # MEMS ivmeölçer bias'ı çift integralde konumu patlattığı için ax KAPALI;
+    # jiroskop yaw hızı (vyaw) AÇIK -> kaygan zeminde yönelimi korur.
     imu0: /imu/ekf
     imu0_config: [false, false, false,    # x, y, z
                   false, false, false,    # roll, pitch, yaw
                   false, false, false,    # vx, vy, vz
                   false, false, true,     # vroll, vpitch, vyaw (jiroskop Z AÇIK)
-                  true,  false, false]    # ax (ivmeölçer X AÇIK), ay, az
+                  false, false, false]    # ax (ivmeölçer bias drift koruması için KAPALI), ay, az
     imu0_queue_size: 10
     imu0_differential: false
     imu0_relative: false
