@@ -1,0 +1,55 @@
+# robot_localization 15-Durumlu EKF Konfigürasyonu (İZCİ GNSS-Denied Lokalizasyon)
+ekf_filter_node:
+  ros__parameters:
+    # Filtre tahmin ve yayın frekansı (Hz)
+    frequency: 50.0
+
+    # Sensör zaman aşımı (saniye): bu süre boyunca veri gelmezse sadece tahminle devam eder
+    sensor_timeout: 0.2
+
+    # 2B düzlemsel mod: arazi İKA'sında z, roll, pitch gürültüsünü bastırır
+    two_d_mode: true
+
+    # TF2 dönüşüm zaman ofseti ve zamanaşımı
+    transform_time_offset: 0.0
+    transform_timeout: 0.1
+
+    # Diagnostik çıktılar
+    print_diagnostics: true
+    debug: false
+
+    # Ana odom -> base_footprint TF2 dönüşümünü EKF yayınlar
+    # (EKF aktifken differential_controller publish_tf:=false olmalıdır!)
+    publish_tf: true
+
+    # REP-105 standart koordinat çerçeveleri (GNSS-Denied: map yok, odom dünya çerçevesi)
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom
+
+    # ==================== Sensör 1: Gürültülü Tekerlek Odometrisi ====================
+    # Kritik kural: Mutlak (x, y, yaw) false! Yalnızca hızlar (vx, vyaw) beslenir
+    # ki IMU yönelimi düzelttiğinde EKF konumu temiz şekilde yeniden entegre edebilsin.
+    odom0: /izci/odom_noisy
+    odom0_config: [false, false, false,   # x, y, z (mutlak konum KAPALI)
+                   false, false, false,   # roll, pitch, yaw (mutlak açı KAPALI)
+                   true,  false, false,   # vx (ileri hız AÇIK), vy, vz
+                   false, false, true,    # vroll, vpitch, vyaw (düşük ağırlıkla AÇIK)
+                   false, false, false]   # ax, ay, az
+    odom0_queue_size: 10
+    odom0_differential: false
+    odom0_relative: false
+
+    # ==================== Sensör 2: Taktik MEMS IMU (Frame Standardize) ====================
+    # Jiroskop yaw hızı (vyaw) + doğrusal ileri ivme (ax) beslenir.
+    imu0: /imu/ekf
+    imu0_config: [false, false, false,    # x, y, z
+                  false, false, false,    # roll, pitch, yaw
+                  false, false, false,    # vx, vy, vz
+                  false, false, true,     # vroll, vpitch, vyaw (jiroskop Z AÇIK)
+                  true,  false, false]    # ax (ivmeölçer X AÇIK), ay, az
+    imu0_queue_size: 10
+    imu0_differential: false
+    imu0_relative: false
+    # Yerçekimi sızıntısı koruması (Not 16 Bölüm 3): ivmeölçerden g vektörünü çıkarır
+    imu0_remove_gravitational_acceleration: true

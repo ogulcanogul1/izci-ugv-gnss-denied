@@ -32,9 +32,22 @@ ament_target_dependencies(kalman_yaw_filter_lib
 add_executable(kalman_yaw_filter_node src/kalman_yaw_filter_main.cpp)
 target_link_libraries(kalman_yaw_filter_node kalman_yaw_filter_lib)
 
+# IMU frame & kovaryans standartlaştırıcı düğüm (/imu/out -> /imu/ekf)
+add_executable(imu_republisher_node src/imu_republisher.cpp)
+ament_target_dependencies(imu_republisher_node
+  rclcpp
+  sensor_msgs
+)
+
 install(TARGETS
   kalman_yaw_filter_node
+  imu_republisher_node
   DESTINATION lib/${PROJECT_NAME}
+)
+
+# EKF YAML konfigürasyonu ve launch dosyalarını paket share dizinine kur
+install(DIRECTORY config launch
+  DESTINATION share/${PROJECT_NAME}
 )
 
 install(DIRECTORY include/
