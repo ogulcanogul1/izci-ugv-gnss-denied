@@ -34,12 +34,17 @@ ament_target_dependencies(wheel_odometry_node
       tf2_geometry_msgs                                                                                                                   
 )
 
-# Yeniden kullanılabilir ve GTest ile doğrudan test edilebilir kinematik kütüphanesi
+# Yeniden kullanılabilir ve GTest ile doğrudan test edilebilir kinematik + odometri kütüphanesi
 add_library(differential_controller_lib src/differential_controller.cpp)
 ament_target_dependencies(differential_controller_lib
   rclcpp
   std_msgs
   geometry_msgs
+  sensor_msgs
+  nav_msgs
+  tf2
+  tf2_ros
+  tf2_geometry_msgs
   rcl_interfaces
 )
 target_link_libraries(differential_controller_lib Eigen3::Eigen)
@@ -72,6 +77,11 @@ if(BUILD_TESTING)
     rclcpp
     std_msgs
     geometry_msgs
+    sensor_msgs
+    nav_msgs
+    tf2
+    tf2_ros
+    tf2_geometry_msgs
   )
 endif()
 
