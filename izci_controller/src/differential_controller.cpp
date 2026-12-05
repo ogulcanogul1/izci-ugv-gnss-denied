@@ -1,0 +1,131 @@
+#include "izci_controller/differential_controller.hpp"
+
+#include <algorithm>
+#include <functional>
+#include <stdexcept>
+
+namespace izci_controller
+{
+
+DifferentialController::DifferentialController(const rclcpp::NodeOptions & options)
+: Node("differential_controller", options)
+{
+  // İZCİ fiziksel sabitleri (varsayılan parametreler)
+  wheel_radius_ = declare_parameter<double>("wheel_radius", 0.080);
+  wheel_separation_ = declare_parameter<double>("wheel_separation", 0.390);
+  max_wheel_speed_ = declare_parameter<double>("max_wheel_speed", 25.0);
+
+  if (wheel_radius_ <= 0.0 || wheel_separation_ <= 0.0 || max_wheel_speed_ <= 0.0) {
+    throw std::invalid_argument(
+            "wheel_radius, wheel_separation ve max_wheel_speed pozitif olmalidir!");
+  }
+
+  updateConversionMatrices();
+
+  // Çalışma zamanı parametre doğrulama callback'i
+  param_cb_handle_ = add_on_set_parameters_callback(
+    std::bind(&DifferentialController::parametersCallback, this, std::placeholders::_1));
+
+  // Üst katmandan gelen (v, omega) hız komutu aboneliği (ROS 2 Jazzy TwistStamped)
+  vel_sub_ = create_subscription<geometry_msgs::msg::TwistStamped>(
+    "/izci/cmd_vel",
+    rclcpp::QoS(10),
+    std::bind(&DifferentialController::velocityCallback, this, std::placeholders::_1));
+
+  // ros2_control simple_velocity_controller'a [sağ, sol] rad/s yayınlayıcı
+  wheel_cmd_pub_ = create_publisher<std_msgs::msg::Float64MultiArray>(
+    "/simple_velocity_controller/commands",
+    rclcpp::QoS(10));
+
+  RCLCPP_INFO(
+    get_logger(),
+    "DifferentialController baslatildi (r=%.3f m, L=%.3f m, max_wheel_speed=%.1f rad/s)",
+    wheel_radius_, wheel_separation_, max_wheel_speed_);
+}
+
+void DifferentialController::updateConversionMatrices()
+{
+  // İleri kinematik matrisi M_s: [v; omega] = M_s * [phi_dot_R; phi_dot_L]
+  speed_conversion_ <<
+    wheel_radius_ / 2.0, wheel_radius_ / 2.0,
+    wheel_radius_ / wheel_separation_, -wheel_radius_ / wheel_separation_;
+
+  // Ters kinematik matrisi M_s^-1: [phi_dot_R; phi_dot_L] = M_s^-1 * [v; omega]
+  speed_conversion_inv_ = speed_conversion_.inverse();
+}
+
+void DifferentialController::velocityCallback(
+  const geometry_msgs::msg::TwistStamped::SharedPtr msg)
+{
+  // Gövde hız vektörü: [v (m/s); omega (rad/s)]
+  Eigen::Vector2d robot_speed(msg->twist.linear.x, msg->twist.angular.z);
+
+  // Ters kinematik çarpımı: [sağ_rad_s; sol_rad_s]
+  Eigen::Vector2d wheel_speed = speed_conversion_inv_ * robot_speed;
+
+  // Güvenlik sınırı (clamping): [-max_wheel_speed_, +max_wheel_speed_]
+  const double right_cmd = std::clamp(wheel_speed.x(), -max_wheel_speed_, max_wheel_speed_);
+  const double left_cmd = std::clamp(wheel_speed.y(), -max_wheel_speed_, max_wheel_speed_);
+
+  std_msgs::msg::Float64MultiArray cmd_msg;
+  cmd_msg.data = {right_cmd, left_cmd};
+  wheel_cmd_pub_->publish(cmd_msg);
+}
+
+rcl_interfaces::msg::SetParametersResult DifferentialController::parametersCallback(
+  const std::vector<rclcpp::Parameter> & parameters)
+{
+  rcl_interfaces::msg::SetParametersResult result;
+  result.successful = true;
+
+  double new_radius = wheel_radius_;
+  double new_separation = wheel_separation_;
+  double new_max_speed = max_wheel_speed_;
+
+  for (const auto & param : parameters) {
+    if (param.get_name() == "wheel_radius") {
+      if (param.as_double() <= 0.0) {
+        result.successful = false;
+        result.reason = "wheel_radius pozitif (0'dan buyuk) olmalidir!";
+        return result;
+      }
+      new_radius = param.as_double();
+    } else if (param.get_name() == "wheel_separation") {
+      if (param.as_double() <= 0.0) {
+        result.successful = false;
+        result.reason = "wheel_separation pozitif (0'dan buyuk) olmalidir!";
+        return result;
+      }
+      new_separation = param.as_double();
+    } else if (param.get_name() == "max_wheel_speed") {
+      if (param.as_double() <= 0.0) {
+        result.successful = false;
+        result.reason = "max_wheel_speed pozitif (0'dan buyuk) olmalidir!";
+        return result;
+      }
+      new_max_speed = param.as_double();
+    }
+  }
+
+  wheel_radius_ = new_radius;
+  wheel_separation_ = new_separation;
+  max_wheel_speed_ = new_max_speed;
+  updateConversionMatrices();
+
+  RCLCPP_INFO(
+    get_logger(),
+    "Kinematik matris guncellendi (r=%.3f m, L=%.3f m, max_wheel_speed=%.1f rad/s)",
+    wheel_radius_, wheel_separation_, max_wheel_speed_);
+
+  return result;
+}
+
+}  // namespace izci_controller
+
+int main(int argc, char * argv[])
+{
+  rclcpp::init(argc, argv);
+  rclcpp::spin(std::make_shared<izci_controller::DifferentialController>());
+  rclcpp::shutdown();
+  return 0;
+}

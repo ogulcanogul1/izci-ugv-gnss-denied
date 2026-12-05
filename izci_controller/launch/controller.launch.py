@@ -49,6 +49,16 @@ def generate_launch_description():
         output='screen',
     )
 
+    # 2a-ek) C++17 Eigen3 ters kinematik hız kontrolcüsü (/izci/cmd_vel -> [sağ, sol] rad/s)
+    differential_controller_node = Node(
+        package='izci_controller',
+        executable='differential_controller_node',
+        name='differential_controller',
+        parameters=[{'use_sim_time': use_sim_time}],
+        condition=IfCondition(use_custom),
+        output='screen',
+    )
+
     # 2b) Referans modu: hazır diff_drive_controller (use_custom_controller:=false iken)
     diff_drive_spawner = Node(
         package='controller_manager',
@@ -67,5 +77,6 @@ def generate_launch_description():
         use_sim_time_arg,
         joint_state_broadcaster_spawner,
         simple_velocity_spawner,
+        differential_controller_node,
         diff_drive_spawner,
     ])
