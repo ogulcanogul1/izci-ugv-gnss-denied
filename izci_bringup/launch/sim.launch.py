@@ -16,6 +16,7 @@ def generate_launch_description():
     2. `robot_state_publisher` (`use_sim_time: True`, Xacro → URDF).
     3. `ros_gz_sim create`: Robotu `/robot_description` üzerinden Gazebo sahnesine spawn eder.
     4. `ros_gz_bridge parameter_bridge`: `gz_bridge.yaml` ile Gazebo ↔ ROS 2 topic köprüsünü kurar.
+    5. `wheel_odometry_node` (`izci_controller`): `/joint_states` üzerinden `/izci/wheel_odom` hesaplar.
 
     Returns:
         LaunchDescription: Gazebo simülasyon ortamı ve köprü düğümlerini içeren başlatma tanımı.

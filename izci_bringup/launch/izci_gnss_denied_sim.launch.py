@@ -20,15 +20,18 @@ def _launch_setup(context, *args, **kwargs):
     use_rviz = LaunchConfiguration('use_rviz').perform(context).lower() == 'true'
     duration_sec = float(LaunchConfiguration('duration_sec').perform(context))
 
-    # Arazi profiline göre tekerlek sürtünme katsayısı (asphalt: 1.0, soil: 0.35)
+    # Arazi profiline göre dünya dosyası, sürtünme katsayısı ve patinaj gürültüsü
     terrain_mu = '0.35' if terrain == 'soil' else '1.0'
-    # Gevşek toprakta daha yüksek stokastik patinaj gürültüsü
     slip_noise_std = 0.025 if terrain == 'soil' else 0.005
+    world_filename = (
+        'loose_soil_terrain.sdf' if terrain == 'soil' else 'asphalt_proving_ground.sdf'
+    )
 
     bringup_share = get_package_share_directory('izci_bringup')
     ctrl_share = get_package_share_directory('izci_controller')
     loc_share = get_package_share_directory('izci_localization')
     desc_share = get_package_share_directory('izci_description')
+    world_path = os.path.join(desc_share, 'worlds', world_filename)
 
     actions = []
 
@@ -37,7 +40,10 @@ def _launch_setup(context, *args, **kwargs):
         PythonLaunchDescriptionSource(
             os.path.join(bringup_share, 'launch', 'sim.launch.py')
         ),
-        launch_arguments={'terrain_mu': terrain_mu}.items(),
+        launch_arguments={
+            'world': world_path,
+            'terrain_mu': terrain_mu,
+        }.items(),
     )
     actions.append(sim_launch)
 
@@ -127,9 +133,9 @@ def _launch_setup(context, *args, **kwargs):
         )
         actions.append(patrol_node)
 
-    # 6) Opsiyonel RViz2 görselleştirme
+    # 6) Opsiyonel RViz2 görselleştirme (3'lü GNSS-Denied yörünge profili)
     if use_rviz:
-        rviz_config = os.path.join(desc_share, 'rviz', 'model_inspect.rviz')
+        rviz_config = os.path.join(desc_share, 'rviz', 'gnss_denied_mission.rviz')
         actions.append(
             TimerAction(
                 period=5.0,

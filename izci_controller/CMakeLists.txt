@@ -25,15 +25,6 @@ include_directories(include)
 add_executable(system_heartbeat_node src/system_heartbeat_node.cpp)
 ament_target_dependencies(system_heartbeat_node rclcpp std_msgs)
 
-add_executable(wheel_odometry_node src/wheel_odometry_node.cpp) 
-ament_target_dependencies(wheel_odometry_node                                                                                         
-      rclcpp                                                                                                                              
-      sensor_msgs                                                                                                                         
-      nav_msgs                                                                                                                            
-      tf2                                                                                                                                 
-      tf2_geometry_msgs                                                                                                                   
-)
-
 # Yeniden kullanılabilir ve GTest ile doğrudan test edilebilir kinematik + odometri kütüphanesi
 add_library(differential_controller_lib src/differential_controller.cpp)
 ament_target_dependencies(differential_controller_lib
@@ -69,7 +60,6 @@ target_link_libraries(noisy_odometry_node noisy_odometry_lib)
 
 install(TARGETS
   system_heartbeat_node
-  wheel_odometry_node
   differential_controller_node
   noisy_odometry_node
   DESTINATION lib/${PROJECT_NAME}

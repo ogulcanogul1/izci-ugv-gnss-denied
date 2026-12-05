@@ -1,0 +1,51 @@
+name: ROS 2 Jazzy CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build_and_test:
+    runs-on: ubuntu-24.04
+    container:
+      image: ros:jazzy-ros-base
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          path: ws/src/izci_ugv
+
+      - name: Install ROS 2 and system dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            libeigen3-dev \
+            python3-numpy \
+            python3-matplotlib \
+            python3-pytest \
+            ros-jazzy-ament-cmake-gtest \
+            ros-jazzy-robot-localization \
+            ros-jazzy-tf2-ros \
+            ros-jazzy-tf2-geometry-msgs \
+            ros-jazzy-xacro
+
+      - name: Build workspace
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          cd ws
+          colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+
+      - name: Run C++ GoogleTest suite
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          cd ws
+          colcon test --packages-select izci_controller izci_localization --event-handlers console_direct+
+          colcon test-result --test-result-base build --verbose
+
+      - name: Run Python Pytest suite
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source ws/install/setup.bash
+          pytest -v ws/src/izci_ugv/izci_mission_eval/test/test_tf_mast_inspector.py ws/src/izci_ugv/izci_mission_eval/test/test_gnss_denied_evaluator.py

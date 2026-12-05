@@ -63,16 +63,14 @@ flowchart TD
 
 ---
 
-## GNSS-Denied Gevşek Toprak (`terrain:=soil`) Benchmark Sonuçları
+## GNSS-Denied Arazi Benchmark Sonuçları (Asfalt vs. Gevşek Toprak)
 
-**Senaryo:** `ros2 launch izci_bringup izci_gnss_denied_sim.launch.py terrain:=soil maneuver:=figure8 duration_sec:=20.0`
+**Senaryo:** `maneuver:=figure8`, `duration_sec:=20.0` (`ros2 launch izci_bringup izci_gnss_denied_sim.launch.py`)
 
-| Metrik | Gürültülü Tekerlek Odometrisi (`/izci/odom_noisy`) | 15-Durumlu EKF Füzyonu (`/odometry/filtered`) | İyileşme |
-|---|---|---|---|
-| **Kat Edilen Mesafe** | `11.06 m` | `11.06 m` | — |
-| **RMSE (Konum Hatası)** | `0.444 m` | **`0.116 m`** | **`+73.9%`** |
-| **Drift % (Son Hata / Mesafe)** | `10.58%` | **`2.02%`** | **`-8.56 puan`** |
-| **CEP50 (Medyan Dairesel Hata)** | `0.189 m` | **`0.098 m`** | **`+48.3%`** |
+| Arazi Profili | Mesafe | Noisy RMSE / Drift% / CEP50 | **EKF RMSE / Drift% / CEP50** | **RMSE İyileştirmesi** |
+|---|---|---|---|---|
+| **Asfalt Pist** (`asphalt_proving_ground.sdf`, $\mu=1.0$) | `11.97 m` | `0.920 m` / `18.18%` / `0.480 m` | **`0.097 m` / `0.57%` / `0.040 m`** | **`+89.5%`** |
+| **Gevşek Toprak** (`loose_soil_terrain.sdf`, $\mu=0.35$) | `11.06 m` | `0.444 m` / `10.58%` / `0.189 m` | **`0.116 m` / `2.02%` / `0.098 m`** | **`+73.9%`** |
 
 ![Yörünge Karşılaştırması](docs/results/trajectory_comparison.png)
 ![Zamana Bağlı Konum Hatası](docs/results/error_over_time.png)

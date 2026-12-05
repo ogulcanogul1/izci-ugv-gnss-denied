@@ -1,0 +1,111 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Alpha: 0.4
+      Cell Size: 1
+      Class: rviz_default_plugins/Grid
+      Color: 160; 160; 164
+      Enabled: true
+      Name: Grid
+      Plane Cell Count: 20
+      Reference Frame: <Fixed Frame>
+    - Class: rviz_default_plugins/RobotModel
+      Description Topic:
+        Value: /robot_description
+      Enabled: true
+      Name: RobotModel
+      Visual Enabled: true
+    - Class: rviz_default_plugins/TF
+      Enabled: true
+      Frame Timeout: 15
+      Marker Scale: 0.35
+      Name: TF
+      Show Arrows: true
+      Show Axes: true
+      Show Names: true
+    - Alpha: 1
+      Buffer Length: 1
+      Class: rviz_default_plugins/Path
+      Color: 25; 220; 60
+      Enabled: true
+      Line Style: Lines
+      Line Width: 0.04
+      Name: Path_GroundTruth (Green)
+      Topic:
+        Value: /izci/path_gt
+    - Alpha: 1
+      Buffer Length: 1
+      Class: rviz_default_plugins/Path
+      Color: 235; 45; 45
+      Enabled: true
+      Line Style: Lines
+      Line Width: 0.04
+      Name: Path_NoisyOdom (Red)
+      Topic:
+        Value: /izci/path_noisy
+    - Alpha: 1
+      Buffer Length: 1
+      Class: rviz_default_plugins/Path
+      Color: 35; 125; 255
+      Enabled: true
+      Line Style: Lines
+      Line Width: 0.04
+      Name: Path_EKF (Blue)
+      Topic:
+        Value: /izci/path_ekf
+    - Angle Tolerance: 0.1
+      Class: rviz_default_plugins/Odometry
+      Covariance:
+        Orientation:
+          Alpha: 0.4
+          Color: 255; 255; 127
+          Scale: 0.5
+          Value: true
+        Position:
+          Alpha: 0.3
+          Color: 35; 125; 255
+          Scale: 1
+          Value: true
+        Value: true
+      Enabled: true
+      Keep: 25
+      Name: EKF_Odometry
+      Position Tolerance: 0.1
+      Shape:
+        Color: 35; 125; 255
+        Head Length: 0.08
+        Head Radius: 0.04
+        Shaft Length: 0.25
+        Shaft Radius: 0.02
+        Value: Arrow
+      Topic:
+        Value: /odometry/filtered
+  Enabled: true
+  Global Options:
+    Background Color: 35; 38; 41
+    Fixed Frame: odom
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/FocusCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 12.0
+      Focal Point:
+        X: 0.0
+        Y: 0.0
+        Z: 0.0
+      Pitch: 0.95
+      Target Frame: base_footprint
+      Yaw: 0.785
+Window Geometry:
+  Height: 900
+  Width: 1400
