@@ -52,10 +52,26 @@ target_link_libraries(differential_controller_lib Eigen3::Eigen)
 add_executable(differential_controller_node src/differential_controller_main.cpp)
 target_link_libraries(differential_controller_node differential_controller_lib)
 
+# Arazi kayması ve kalibrasyon sapması simülatörü kütüphanesi + çalıştırılabilir düğümü
+add_library(noisy_odometry_lib src/noisy_odometry_node.cpp)
+ament_target_dependencies(noisy_odometry_lib
+  rclcpp
+  geometry_msgs
+  sensor_msgs
+  nav_msgs
+  tf2
+  tf2_ros
+  tf2_geometry_msgs
+)
+
+add_executable(noisy_odometry_node src/noisy_odometry_main.cpp)
+target_link_libraries(noisy_odometry_node noisy_odometry_lib)
+
 install(TARGETS
   system_heartbeat_node
   wheel_odometry_node
   differential_controller_node
+  noisy_odometry_node
   DESTINATION lib/${PROJECT_NAME}
 )
 
@@ -76,6 +92,18 @@ if(BUILD_TESTING)
   ament_target_dependencies(test_differential_controller
     rclcpp
     std_msgs
+    geometry_msgs
+    sensor_msgs
+    nav_msgs
+    tf2
+    tf2_ros
+    tf2_geometry_msgs
+  )
+
+  ament_add_gtest(test_noisy_odometry test/test_noisy_odometry.cpp)
+  target_link_libraries(test_noisy_odometry noisy_odometry_lib)
+  ament_target_dependencies(test_noisy_odometry
+    rclcpp
     geometry_msgs
     sensor_msgs
     nav_msgs
