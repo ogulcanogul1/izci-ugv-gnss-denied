@@ -25,6 +25,8 @@ setup(
     entry_points={
         'console_scripts': [
             'heartbeat_monitor = izci_mission_eval.heartbeat_monitor:main',
+            'odom_smoke_test = izci_mission_eval.odom_smoke_test:main',
+            'tf_mast_inspector = izci_mission_eval.tf_mast_inspector:main',
         ],
     },
 )

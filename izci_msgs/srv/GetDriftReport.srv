@@ -1,0 +1,13 @@
+bool save_plots
+string output_dir
+---
+float64 total_distance_m
+float64 raw_rmse_m
+float64 ekf_rmse_m
+float64 raw_drift_percent
+float64 ekf_drift_percent
+float64 raw_cep50_m
+float64 ekf_cep50_m
+float64 improvement_percent
+bool success
+string summary
