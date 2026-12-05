@@ -32,27 +32,92 @@
     </plugin>
   </gazebo>
 
-  <!-- ==================== Taktik MEMS IMU Sensörü (100 Hz) ==================== -->
+  <!-- ==================== Taktik MEMS IMU Sensörü (100 Hz, Noise + Bias) ==================== -->
   <gazebo reference="imu_link">
     <sensor name="izci_imu" type="imu">
+      <!-- Simülasyon başladığı anda sensör sürekli veri üretir -->
       <always_on>true</always_on>
+      <!-- Örnekleme frekansı (Hz) — EKF ve 1B Kalman için 100 Hz -->
       <update_rate>100</update_rate>
       <visualize>false</visualize>
-      <topic>imu/data</topic>
+      <!-- Arayüz sözleşmesi (Bölüm 1.4): ham Gazebo IMU topiği -->
+      <topic>/imu/out</topic>
+      <!-- Mesajın header.frame_id etiketi (URDF'deki imu_link ile eşleşir) -->
       <gz_frame_id>imu_link</gz_frame_id>
       <imu>
         <angular_velocity>
-          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.002</stddev></noise></x>
-          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.002</stddev></noise></y>
-          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.002</stddev></noise></z>
+          <x>
+            <!-- Gaussian beyaz gürültü + sabit MEMS bias (rad/s) -->
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.002</stddev>
+              <bias_mean>0.0005</bias_mean>
+              <bias_stddev>0.0002</bias_stddev>
+            </noise>
+          </x>
+          <y>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.002</stddev>
+              <bias_mean>0.0005</bias_mean>
+              <bias_stddev>0.0002</bias_stddev>
+            </noise>
+          </y>
+          <z>
+            <!-- Yaw ekseni jiroskopu: bias_mean=0.003 rad/s ile gerçekçi sürüklenme -->
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.002</stddev>
+              <bias_mean>0.003</bias_mean>
+              <bias_stddev>0.0005</bias_stddev>
+            </noise>
+          </z>
         </angular_velocity>
         <linear_acceleration>
-          <x><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></x>
-          <y><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></y>
-          <z><noise type="gaussian"><mean>0.0</mean><stddev>0.02</stddev></noise></z>
+          <x>
+            <!-- İvmeölçer beyaz gürültü + bias (m/s^2) -->
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.02</stddev>
+              <bias_mean>0.05</bias_mean>
+              <bias_stddev>0.01</bias_stddev>
+            </noise>
+          </x>
+          <y>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.02</stddev>
+              <bias_mean>0.05</bias_mean>
+              <bias_stddev>0.01</bias_stddev>
+            </noise>
+          </y>
+          <z>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>0.02</stddev>
+              <bias_mean>0.05</bias_mean>
+              <bias_stddev>0.01</bias_stddev>
+            </noise>
+          </z>
         </linear_acceleration>
       </imu>
     </sensor>
+  </gazebo>
+
+  <!-- ==================== Ground Truth Hakem Odometrisi (Yalnızca Değerlendirme İçin) ==================== -->
+  <gazebo>
+    <!-- Fizik motorundan aracın gerçek konumunu yayınlar; kontrolcü veya EKF buna ASLA bağlanmaz! -->
+    <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+      <!-- Referans ve çocuk frame adları -->
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <!-- Arayüz sözleşmesi (Bölüm 1.4) hakem topiği -->
+      <odom_topic>/izci/ground_truth/odom</odom_topic>
+      <!-- Yayın frekansı (Hz) -->
+      <odom_publish_frequency>50</odom_publish_frequency>
+      <!-- 2D/3D boyut bilgisi -->
+      <dimensions>2</dimensions>
+    </plugin>
   </gazebo>
 
 </robot>

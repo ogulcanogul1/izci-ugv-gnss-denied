@@ -3,11 +3,18 @@
   gz_topic_name: "/clock"
   ros_type_name: "rosgraph_msgs/msg/Clock"
   gz_type_name: "gz.msgs.Clock"
-  direction: GZ_TO_ROS  # Gazebo üretir -> ROS 2 okur
+  direction: GZ_TO_ROS  # Yalnızca Gazebo -> ROS 2 tek yönlü akış
 
-# Taktik MEMS IMU (100 Hz): açısal hız ve doğrusal ivme (ileride EKF sensör füzyonu için)
-- ros_topic_name: "/imu/data"
-  gz_topic_name: "/imu/data"
+# Taktik MEMS IMU (100 Hz, Noise + Bias): 1B Kalman ve EKF sensör füzyonu girdisi
+- ros_topic_name: "/imu/out"
+  gz_topic_name: "/imu/out"
   ros_type_name: "sensor_msgs/msg/Imu"
   gz_type_name: "gz.msgs.IMU"
+  direction: GZ_TO_ROS
+
+# Ground Truth Hakem Odometrisi: yalnızca gnss_denied_evaluator tarafından RMSE/CEP50 hesabı için okunur
+- ros_topic_name: "/izci/ground_truth/odom"
+  gz_topic_name: "/izci/ground_truth/odom"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
   direction: GZ_TO_ROS
