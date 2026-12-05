@@ -90,6 +90,19 @@ Tek komutla (`python3 izci_mission_eval/scripts/run_vv_suite.py`) 4 ayrı Gazebo
 
 ![V&V Suite 4-Panel Dashboard](docs/results/vv_suite/vv_dashboard.png)
 
+---
+
+## Kapalı Döngü (Pure Pursuit) Otonom Görev Karşılaştırması
+
+Kombine sınav parkurunda (`mission_course.sdf`: Asfalt $\rightarrow$ Çamur $\mu=0.22$ $\rightarrow$ Çakıl Engebe $\rightarrow$ 4 Kapı) aynı **Pure Pursuit** rota takipçisi önce sadece tekerlek odometrisiyle, sonra EKF füzyonuyla koşturulmuştur ([closed_loop_report.md](docs/results/closed_loop/closed_loop_report.md)):
+
+| Karar Kaynağı | Geçilen Kapı | Ortalama CTE (Rotadan Sapma) | Max CTE | Hedef Kapı Hatası | Görev Sonucu |
+|---|---|---|---|---|---|
+| **Noisy Odom (`/izci/odom_noisy`)** | `1 / 4` | `0.950 m` | `2.539 m` | `5.305 m` | **FAIL** |
+| **EKF Füzyonu (`/odometry/filtered`)** | **`4 / 4`** | **`0.131 m`** | **`0.440 m`** | **`0.310 m`** | **PASS** |
+
+![Kapalı Döngü Görev Karşılaştırması](docs/results/closed_loop/closed_loop_comparison.png)
+
 > **V&V Mühendislik Değerlendirmesi (Sınır Analizi):**
 > - **S1 & S2 (PASS):** EKF, 2 tam tur kaygan zemin dönüşünde yönelim hatasını `82.08°`'den `1.32°`'ye (%98.4 iyileştirme) düşürmüştür.
 > - **S3 (Split-$\mu$ Sınırı):** EKF yönelimi `1.84°` ile korusa da, asimetrik çamur şeridinde tekerlek boyuna patinajı `vx` ölçümünü şişirdiği için konum hatası artmıştır (çözüm: görsel odometri / LiDAR odometrisi).

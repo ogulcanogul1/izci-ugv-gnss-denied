@@ -48,4 +48,4 @@ jobs:
         run: |
           source /opt/ros/jazzy/setup.bash
           source ws/install/setup.bash
-          pytest -v ws/src/izci_ugv/izci_mission_eval/test/test_tf_mast_inspector.py ws/src/izci_ugv/izci_mission_eval/test/test_gnss_denied_evaluator.py
+          pytest -v ws/src/izci_ugv/izci_mission_eval/test/test_tf_mast_inspector.py ws/src/izci_ugv/izci_mission_eval/test/test_gnss_denied_evaluator.py ws/src/izci_ugv/izci_mission_eval/test/test_pure_pursuit.py

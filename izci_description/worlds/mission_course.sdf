@@ -1,0 +1,120 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="izci_mission_course">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>4 3 18 0 0 0</pose>
+      <diffuse>0.9 0.88 0.82 1</diffuse>
+      <specular>0.18 0.18 0.15 1</specular>
+      <direction>-0.4 0.15 -0.9</direction>
+    </light>
+
+    <!-- Ana asfalt zemin (mu = 0.90) -->
+    <model name="course_base">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <surface><friction><ode><mu>0.90</mu><mu2>0.90</mu2></ode></friction></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <material>
+            <ambient>0.20 0.21 0.23 1</ambient>
+            <diffuse>0.25 0.26 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Bölge 2: Kaygan çamur yaması (4,0 -> 7,3 arasında, mu = 0.22) -->
+    <model name="mud_zone">
+      <static>true</static>
+      <pose>5.5 1.5 0.002 0 0 0.785</pose>
+      <link name="link">
+        <collision name="c">
+          <geometry><box><size>4.2 2.4 0.004</size></box></geometry>
+          <surface><friction><ode><mu>0.22</mu><mu2>0.22</mu2></ode></friction></surface>
+        </collision>
+        <visual name="v">
+          <geometry><box><size>4.2 2.4 0.004</size></box></geometry>
+          <material>
+            <ambient>0.34 0.22 0.12 1</ambient>
+            <diffuse>0.44 0.30 0.17 1</diffuse>
+            <specular>0.30 0.30 0.30 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Bölge 3: Çakıllı / hafif engebeli toprak bölge (7,3 -> 3,6 arasında, h = 0.8 cm) -->
+    <model name="gravel_zone">
+      <static>true</static>
+      <pose>5.0 4.5 0.004 0.012 0.008 -0.64</pose>
+      <link name="link">
+        <collision name="c">
+          <geometry><box><size>4.5 2.4 0.008</size></box></geometry>
+          <surface><friction><ode><mu>0.40</mu><mu2>0.40</mu2></ode></friction></surface>
+        </collision>
+        <visual name="v">
+          <geometry><box><size>4.5 2.4 0.008</size></box></geometry>
+          <material>
+            <ambient>0.42 0.36 0.26 1</ambient>
+            <diffuse>0.52 0.45 0.33 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Görsel Waypoint Kapıları (yalnızca görsel, çarpışmasız) -->
+    <!-- WP1: (4.0, 0.0) -->
+    <model name="gate_wp1">
+      <static>true</static>
+      <pose>4.0 0.0 0.0 0 0 0</pose>
+      <link name="link">
+        <visual name="left_post"><pose>0 0.65 0.35 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.7</length></cylinder></geometry><material><ambient>0.95 0.5 0.05 1</ambient><diffuse>0.95 0.5 0.05 1</diffuse></material></visual>
+        <visual name="right_post"><pose>0 -0.65 0.35 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.7</length></cylinder></geometry><material><ambient>0.95 0.5 0.05 1</ambient><diffuse>0.95 0.5 0.05 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- WP2: (7.0, 3.0) -->
+    <model name="gate_wp2">
+      <static>true</static>
+      <pose>7.0 3.0 0.0 0 0 1.57</pose>
+      <link name="link">
+        <visual name="left_post"><pose>0 0.65 0.35 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.7</length></cylinder></geometry><material><ambient>0.95 0.5 0.05 1</ambient><diffuse>0.95 0.5 0.05 1</diffuse></material></visual>
+        <visual name="right_post"><pose>0 -0.65 0.35 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.7</length></cylinder></geometry><material><ambient>0.95 0.5 0.05 1</ambient><diffuse>0.95 0.5 0.05 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- WP3: (3.0, 6.0) -->
+    <model name="gate_wp3">
+      <static>true</static>
+      <pose>3.0 6.0 0.0 0 0 3.14</pose>
+      <link name="link">
+        <visual name="left_post"><pose>0 0.65 0.35 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.7</length></cylinder></geometry><material><ambient>0.95 0.5 0.05 1</ambient><diffuse>0.95 0.5 0.05 1</diffuse></material></visual>
+        <visual name="right_post"><pose>0 -0.65 0.35 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.7</length></cylinder></geometry><material><ambient>0.95 0.5 0.05 1</ambient><diffuse>0.95 0.5 0.05 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- GOAL (WP4): (0.0, 3.0) — Yeşil Hedef Kapısı -->
+    <model name="gate_goal">
+      <static>true</static>
+      <pose>0.0 3.0 0.0 0 0 -1.57</pose>
+      <link name="link">
+        <visual name="left_post"><pose>0 0.65 0.45 0 0 0</pose><geometry><cylinder><radius>0.06</radius><length>0.9</length></cylinder></geometry><material><ambient>0.1 0.85 0.25 1</ambient><diffuse>0.1 0.85 0.25 1</diffuse></material></visual>
+        <visual name="right_post"><pose>0 -0.65 0.45 0 0 0</pose><geometry><cylinder><radius>0.06</radius><length>0.9</length></cylinder></geometry><material><ambient>0.1 0.85 0.25 1</ambient><diffuse>0.1 0.85 0.25 1</diffuse></material></visual>
+      </link>
+    </model>
+  </world>
+</sdf>
