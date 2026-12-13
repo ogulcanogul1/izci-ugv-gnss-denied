@@ -174,13 +174,27 @@ pytest -v src/izci_ugv/izci_mission_eval/test/test_tf_mast_inspector.py \
           src/izci_ugv/izci_mission_eval/test/test_gnss_denied_evaluator.py \
           src/izci_ugv/izci_mission_eval/test/test_pure_pursuit.py
 
-# 4 senaryolu tam Gazebo V&V Test Suite
+# 4 senaryolu tam Gazebo V&V Test Suite (v1.0)
 python3 src/izci_ugv/izci_mission_eval/scripts/run_vv_suite.py
+
+# Tek Komutla Tüm v2.0 V&V Testleri (33 C++ GTest + 7 Python Pytest + Headless Gazebo SLAM & Barikat V&V)
+python3 src/izci_ugv/izci_mission_eval/scripts/run_nav_vv_suite.py --scenario ALL --with-unit-tests
+
+# Etkileşimli GUI Otonomi (Gazebo + AMCL + Nav2 + RViz2)
+ros2 launch izci_bringup izci_tactical_autonomy.launch.py
 ```
 
 ---
 
-## Yol Haritası (Sonraki Fazlar)
-- **Emniyet & Arıza Yönetimi Katmanı:** `cmd_vel` watchdog, tekerlek sıkışma (stall) tespiti, devrilme (roll/pitch) E-Stop ve ROS 2 diagnostics.
-- **Algılama & SLAM:** 2D LiDAR + `slam_toolbox` ile küresel `map → odom` döngü kapama.
-- **Otonom Navigasyon:** Nav2 (`BT Navigator`, `MPPI/DWB`, Costmap2D) ile dinamik engelden kaçma ve çıkmaz sokak kurtarma.
+## v2.0 Otonom SLAM & Nav2 V&V Sonuçları
+
+| Senaryo | Hedefler | Mesafe | SLAM / AMCL ATE RMSE | Saf Odom ATE RMSE | Min Engel Payı | Çarpışma | Sonuç |
+|---|---|---|---|---|---|---|---|
+| **V2-S1:** Çamur Şeridi (`mu=0.22`) SLAM Loop Closure | `6/6` | `45.004 m` | **`0.1064 m`** | `0.9441 m` | `0.2416 m` | `0` | **PASS** |
+| **V2-S3:** Dinamik Barikat & Alternatif Rota (`0.72 m` Kapı) | `1/1` | `9.758 m` | **`0.0537 m`** | `0.4197 m` | `0.3085 m` | `0` | **PASS** |
+
+<p align="center">
+  <img src="docs/results/nav_vv/vv_nav_dashboard.png" alt="IZCI v2.0 V&V Paneli" width="650"/>
+</p>
+
+Ölçülen tüm metrikler ve senaryo bazlı JSON/Markdown raporları otomatik olarak [`docs/results/nav_vv/`](docs/results/nav_vv/) altına kaydedilir.

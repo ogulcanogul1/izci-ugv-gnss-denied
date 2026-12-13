@@ -1,0 +1,8 @@
+{
+  "total_distance_m": 9.757713893126725,
+  "ate_rmse_m": 0.053681175708054446,
+  "odom_ate_rmse_m": 0.4197460376994878,
+  "cross_track_rmse_m": 5.451216447867452,
+  "min_obstacle_clearance_m": 0.30851285743115886,
+  "collision_count": 0
+}

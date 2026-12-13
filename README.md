@@ -174,13 +174,27 @@ pytest -v src/izci_ugv/izci_mission_eval/test/test_tf_mast_inspector.py \
           src/izci_ugv/izci_mission_eval/test/test_gnss_denied_evaluator.py \
           src/izci_ugv/izci_mission_eval/test/test_pure_pursuit.py
 
-# Full 4-scenario Gazebo V&V Suite
+# Full 4-scenario Gazebo V&V Suite (v1.0)
 python3 src/izci_ugv/izci_mission_eval/scripts/run_vv_suite.py
+
+# Single-command v2.0 Full V&V Suite (33 C++ GTest + 7 Python Pytest + Headless Gazebo SLAM & Barricade V&V)
+python3 src/izci_ugv/izci_mission_eval/scripts/run_nav_vv_suite.py --scenario ALL --with-unit-tests
+
+# Interactive GUI Autonomy (Gazebo + AMCL + Nav2 + RViz2)
+ros2 launch izci_bringup izci_tactical_autonomy.launch.py
 ```
 
 ---
 
-## Roadmap (Next Phases)
-- **Safety & Fault Management Layer:** `cmd_vel` watchdog, wheel stall detection, roll/pitch rollover E-Stop, and ROS 2 diagnostics.
-- **Perception & SLAM:** 2D LiDAR + `slam_toolbox` for global `map → odom` loop closure.
-- **Autonomous Navigation:** Nav2 (`BT Navigator`, `MPPI/DWB`, Costmap2D) for dynamic obstacle avoidance and dead-end recovery.
+## v2.0 Autonomous SLAM & Nav2 V&V Results
+
+| Scenario | Waypoints | Distance | SLAM / AMCL ATE RMSE | Pure Odom ATE RMSE | Min Clearance | Collisions | Result |
+|---|---|---|---|---|---|---|---|
+| **V2-S1:** Mud-Strip (`mu=0.22`) SLAM Loop Closure | `6/6` | `45.004 m` | **`0.1064 m`** | `0.9441 m` | `0.2416 m` | `0` | **PASS** |
+| **V2-S3:** Dynamic Barricade Rerouting (`0.72 m` Door Blocked) | `1/1` | `9.758 m` | **`0.0537 m`** | `0.4197 m` | `0.3085 m` | `0` | **PASS** |
+
+<p align="center">
+  <img src="docs/results/nav_vv/vv_nav_dashboard.png" alt="IZCI v2.0 V&V Dashboard" width="650"/>
+</p>
+
+All measured metrics and per-scenario JSON/Markdown reports are automatically saved under [`docs/results/nav_vv/`](docs/results/nav_vv/).
