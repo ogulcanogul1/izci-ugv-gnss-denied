@@ -78,11 +78,36 @@ ament_target_dependencies(izci_grid_search_planner_plugin
   tf2_ros
 )
 
+# C++17 nav2_core::Controller Plugin (TacticalPurePursuitController)
+add_library(izci_tactical_pure_pursuit_plugin SHARED
+  src/tactical_pure_pursuit_controller.cpp
+)
+target_include_directories(izci_tactical_pure_pursuit_plugin PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+)
+ament_target_dependencies(izci_tactical_pure_pursuit_plugin
+  rclcpp
+  rclcpp_lifecycle
+  nav2_core
+  nav2_costmap_2d
+  nav2_util
+  nav_msgs
+  geometry_msgs
+  visualization_msgs
+  pluginlib
+  tf2
+  tf2_ros
+  tf2_geometry_msgs
+)
+
 pluginlib_export_plugin_description_file(nav2_core planner_plugins.xml)
+pluginlib_export_plugin_description_file(nav2_core controller_plugins.xml)
 
 install(TARGETS
   safety_monitor_component
   izci_grid_search_planner_plugin
+  izci_tactical_pure_pursuit_plugin
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin
@@ -104,6 +129,9 @@ if(BUILD_TESTING)
 
   ament_add_gtest(test_grid_search_planner test/test_grid_search_planner.cpp)
   target_link_libraries(test_grid_search_planner izci_grid_search_planner_plugin)
+
+  ament_add_gtest(test_tactical_pure_pursuit test/test_tactical_pure_pursuit.cpp)
+  target_link_libraries(test_tactical_pure_pursuit izci_tactical_pure_pursuit_plugin)
 endif()
 
 ament_package()
