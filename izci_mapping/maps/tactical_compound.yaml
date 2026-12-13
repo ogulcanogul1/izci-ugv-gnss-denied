@@ -1,0 +1,14 @@
+# Harita görüntü dosyası (aynı dizindeki PGM)
+image: tactical_compound.pgm
+# Üçlü mod: 0=Dolu, 254=Boş, 205=Bilinmeyen
+mode: trinary
+# Hücre başına metre cinsinden çözünürlük (5 cm)
+resolution: 0.05
+# Sol-alt köşe dünya koordinatı [x, y, yaw]
+origin: [-12.0, -10.0, 0.0]
+# 0: siyah=dolu, beyaz=boş (standart ROS/PGM)
+negate: 0
+# Bu olasılığın üstü hücreyi 100 (Dolu) işaretler
+occupied_thresh: 0.65
+# Bu olasılığın altı hücreyi 0 (Boş) işaretler
+free_thresh: 0.25

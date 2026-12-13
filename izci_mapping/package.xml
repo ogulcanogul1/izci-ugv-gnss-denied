@@ -12,6 +12,7 @@
 
   <!-- C++17 haritalama düğümü ve TF2 dönüşüm bağımlılıkları -->
   <depend>rclcpp</depend>
+  <depend>rclcpp_components</depend>
   <depend>sensor_msgs</depend>
   <depend>nav_msgs</depend>
   <depend>geometry_msgs</depend>
