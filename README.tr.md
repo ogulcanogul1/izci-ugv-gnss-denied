@@ -22,7 +22,12 @@
 
 ## Öne Çıkan Mühendislik Özellikleri
 
-- **6 Paketli Endüstriyel Mimari:** Arayüzler (`izci_msgs`), mekanik/arazi modelleri (`izci_description`), C++17 kontrol ve odometri (`izci_controller`), sensör füzyonu (`izci_localization`), görev ve V&V analizi (`izci_mission_eval`) ve üst başlatıcı (`izci_bringup`) net sorumluluklarla ayrılmıştır.
+- **8 Paketli Modüler v2.0 Mimarisi:** v1.0 paketlerini (`izci_msgs`, `izci_description`, `izci_controller`, `izci_localization`, `izci_mission_eval`, `izci_bringup`) geriye dönük uyumu bozmadan **`izci_mapping`** ve **`izci_navigation`** ile genişletir.
+- **v2.0 SLAM, Yol Planlama ve BehaviorTree.CPP v4.5+ Yığını:**
+  - **360° 2D GPU LiDAR + `twist_mux` + C++17 `LifecycleNode` Emniyet Kalkanı** (hız-ölçekli tehlike halkalı `SafetyMonitorNode`).
+  - **Sıfırdan C++17 Log-Odds Occupancy Grid Mapper** (8-oktant Bresenham + ters sensör modeli) ile birlikte `nav2_map_server`, `nav2_amcl` ve `slam_toolbox` (Jazzy Lifecycle + Loop Closure).
+  - **Özel `nav2_core` C++17 Pluginleri:** `izci_navigation::GridSearchPlanner` (Octile sezgiselli BFS / Dijkstra / A\*) ve `izci_navigation::TacticalPurePursuitController` (eğrilik/maliyet regülasyonu + ileri yay çarpışma kontrolü); `SmacPlanner2D`, `RPP` ve `MPPI` ile kıyaslanabilir.
+  - **BehaviorTree.CPP v4.5+ & Tek-Konteyner Nav2:** `nav2_container` (`ComponentManagerIsolated`) içinde `PipelineSequence` + `RoundRobin` kurtarma + özel `<InspectTargetMast>` ve `<CheckSlipCondition>` düğümleri ve `OnProcessExit` olay güdümlü `izci_tactical_autonomy.launch.py`.
 - **Sıfırdan Çekirdek Matematik + Endüstri Standardı Füzyon:** Çalışma zamanı parametre doğrulamalı `Eigen3` ters kinematik, Orta Nokta (RK2) tekerlek odometrisi, $6\times 6$ kovaryanslı stokastik arazi kayması simülatörü, sıfırdan 1B Bayes/Kalman filtresi ve ayarlanmış 15-durumlu `robot_localization` EKF.
 - **Kapalı Döngü Pure Pursuit Görev Kanıtı:** Kombine sınav parkurunda (Asfalt $\rightarrow$ Çamur $\rightarrow$ Çakıl Engebe $\rightarrow$ 4 Kapı) aynı otonom kontrolcüyle: **Noisy Odometri başarısız (`1/4` kapı, `5.31 m` hedef hatası)** olurken **EKF başarılı (`4/4` kapı, `0.31 m` hedef hatası, `0.13 m` ortalama rotadan sapma)** olmuştur.
 - **Otomatik V&V Test Harness & CI:** 18.432 üçgenli 3B sürekli engebeli arazi mesh'i, Split-$\mu$ (asfalt/çamur) pisti ve 3 saniyelik canlı IMU arıza enjeksiyonunu içeren 4 senaryolu V&V runner, **13 C++ GoogleTest + 5 Python Pytest** birim testi ve GitHub Actions CI.

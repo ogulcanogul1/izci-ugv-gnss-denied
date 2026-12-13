@@ -101,6 +101,25 @@ ament_target_dependencies(izci_tactical_pure_pursuit_plugin
   tf2_geometry_msgs
 )
 
+# C++17 BehaviorTree.CPP v4.5+ Özel Gözetleme ve Patinaj Düğümleri
+add_library(izci_bt_mast_inspect_node SHARED
+  src/bt_mast_inspect_node.cpp
+)
+target_compile_definitions(izci_bt_mast_inspect_node PRIVATE BT_PLUGIN_EXPORT)
+target_include_directories(izci_bt_mast_inspect_node PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+)
+ament_target_dependencies(izci_bt_mast_inspect_node
+  rclcpp
+  behaviortree_cpp
+  geometry_msgs
+  std_msgs
+  tf2
+  tf2_ros
+  izci_msgs
+)
+
 pluginlib_export_plugin_description_file(nav2_core planner_plugins.xml)
 pluginlib_export_plugin_description_file(nav2_core controller_plugins.xml)
 
@@ -108,6 +127,7 @@ install(TARGETS
   safety_monitor_component
   izci_grid_search_planner_plugin
   izci_tactical_pure_pursuit_plugin
+  izci_bt_mast_inspect_node
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin
@@ -132,6 +152,9 @@ if(BUILD_TESTING)
 
   ament_add_gtest(test_tactical_pure_pursuit test/test_tactical_pure_pursuit.cpp)
   target_link_libraries(test_tactical_pure_pursuit izci_tactical_pure_pursuit_plugin)
+
+  ament_add_gtest(test_bt_nodes test/test_bt_nodes.cpp)
+  target_link_libraries(test_bt_nodes izci_bt_mast_inspect_node)
 endif()
 
 ament_package()

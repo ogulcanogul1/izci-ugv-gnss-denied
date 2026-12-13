@@ -26,9 +26,21 @@ jobs:
             python3-matplotlib \
             python3-pytest \
             ros-jazzy-ament-cmake-gtest \
+            ros-jazzy-behaviortree-cpp \
+            ros-jazzy-nav2-behavior-tree \
+            ros-jazzy-nav2-common \
+            ros-jazzy-nav2-core \
+            ros-jazzy-nav2-costmap-2d \
+            ros-jazzy-nav2-msgs \
+            ros-jazzy-nav2-util \
+            ros-jazzy-navigation2 \
+            ros-jazzy-pluginlib \
+            ros-jazzy-rclcpp-components \
             ros-jazzy-robot-localization \
-            ros-jazzy-tf2-ros \
+            ros-jazzy-slam-toolbox \
             ros-jazzy-tf2-geometry-msgs \
+            ros-jazzy-tf2-ros \
+            ros-jazzy-twist-mux \
             ros-jazzy-xacro
 
       - name: Build workspace
@@ -41,11 +53,16 @@ jobs:
         run: |
           source /opt/ros/jazzy/setup.bash
           cd ws
-          colcon test --packages-select izci_controller izci_localization --event-handlers console_direct+
+          colcon test --packages-select izci_controller izci_localization izci_mapping izci_navigation --event-handlers console_direct+
           colcon test-result --test-result-base build --verbose
 
       - name: Run Python Pytest suite
         run: |
           source /opt/ros/jazzy/setup.bash
           source ws/install/setup.bash
-          pytest -v ws/src/izci_ugv/izci_mission_eval/test/test_tf_mast_inspector.py ws/src/izci_ugv/izci_mission_eval/test/test_gnss_denied_evaluator.py ws/src/izci_ugv/izci_mission_eval/test/test_pure_pursuit.py
+          pytest -v \
+            ws/src/izci_ugv/izci_mission_eval/test/test_tf_mast_inspector.py \
+            ws/src/izci_ugv/izci_mission_eval/test/test_gnss_denied_evaluator.py \
+            ws/src/izci_ugv/izci_mission_eval/test/test_pure_pursuit.py \
+            ws/src/izci_ugv/izci_mission_eval/test/test_patrol_action.py \
+            ws/src/izci_ugv/izci_mission_eval/test/test_nav_mission_evaluator.py

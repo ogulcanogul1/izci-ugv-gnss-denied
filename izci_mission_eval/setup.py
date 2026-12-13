@@ -30,6 +30,8 @@ setup(
             'gnss_denied_evaluator = izci_mission_eval.gnss_denied_evaluator:main',
             'pure_pursuit_follower = izci_mission_eval.pure_pursuit_follower:main',
             'patrol_action_server = izci_mission_eval.patrol_action_server:main',
+            'rviz_scenario_director = izci_mission_eval.rviz_scenario_director:main',
+            'nav_mission_evaluator = izci_mission_eval.nav_mission_evaluator:main',
         ],
     },
 )

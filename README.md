@@ -22,7 +22,12 @@ A production-structured, **hybrid Modern C++17 + Python 3** Unmanned Ground Vehi
 
 ## Key Engineering Highlights
 
-- **6-Package Modular Architecture:** Strict separation of interfaces (`izci_msgs`), robot/world models (`izci_description`), C++17 control & odometry (`izci_controller`), state estimation (`izci_localization`), mission/evaluation (`izci_mission_eval`), and orchestration (`izci_bringup`).
+- **8-Package Modular v2.0 Architecture:** Extends v1.0 (`izci_msgs`, `izci_description`, `izci_controller`, `izci_localization`, `izci_mission_eval`, `izci_bringup`) with **`izci_mapping`** and **`izci_navigation`** — zero regression to v1.0 launches.
+- **v2.0 SLAM, Planning & BehaviorTree.CPP v4.5+ Stack:**
+  - **360° 2D GPU LiDAR + `twist_mux` + C++17 `LifecycleNode` Safety Shield** (`SafetyMonitorNode` with speed-scaled danger zones).
+  - **From-Scratch C++17 Log-Odds Occupancy Grid Mapper** (8-octant Bresenham + inverse sensor model) alongside `nav2_map_server`, `nav2_amcl`, and `slam_toolbox` (Jazzy Lifecycle + Loop Closure).
+  - **Custom `nav2_core` C++17 Plugins:** `izci_navigation::GridSearchPlanner` (BFS / Dijkstra / A\* with Octile heuristic) and `izci_navigation::TacticalPurePursuitController` (curvature/cost regulation + forward arc collision check), benchmarked alongside `SmacPlanner2D`, `RPP`, and `MPPI`.
+  - **BehaviorTree.CPP v4.5+ & Single-Container Nav2:** `PipelineSequence` + `RoundRobin` recovery + custom `<InspectTargetMast>` & `<CheckSlipCondition>` BT nodes inside `nav2_container` (`ComponentManagerIsolated`), plus deterministic `OnProcessExit` orchestration (`izci_tactical_autonomy.launch.py`).
 - **From-Scratch Core Math + Industry Stack:** Custom `Eigen3` inverse kinematics with runtime parameter validation, RK2 midpoint wheel odometry, stochastic terrain-slip model with $6\times 6$ covariance, 1D Bayes/Kalman yaw filter, and tuned 15-state `robot_localization` EKF.
 - **Closed-Loop Pure Pursuit Validation:** Proven mission-level impact on a multi-surface course (asphalt $\rightarrow$ mud $\rightarrow$ gravel $\rightarrow$ 4 gates): **Noisy odometry fails (`1/4` gates, `5.31 m` goal error)** while **EKF passes (`4/4` gates, `0.31 m` goal error, `0.13 m` mean CTE)**.
 - **Automated V&V Suite & CI:** 4-scenario Gazebo test harness (including an 18,432-triangle 3D rolling terrain mesh, split-$\mu$ asphalt/mud lane, and 3-second runtime IMU fault injection), **13 C++ GoogleTest + 5 Python Pytest** automated unit tests, and GitHub Actions CI.
