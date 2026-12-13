@@ -27,6 +27,9 @@ private:
   // /izci/cmd_vel (TwistStamped) geldiğinde ters kinematikle [sağ, sol] rad/s yayınlar
   void velocityCallback(const geometry_msgs::msg::TwistStamped::SharedPtr msg);
 
+  // Komut akışı cmd_vel_timeout_sec_ süresinden uzun kesilirse tekerlekleri sıfırlar
+  void watchdogCallback();
+
   // /joint_states geldiğinde Orta Nokta (RK2) entegrasyonu ile /izci/odom_raw + TF yayınlar
   void jointStateCallback(const sensor_msgs::msg::JointState::SharedPtr msg);
 
@@ -37,11 +40,16 @@ private:
   double wheel_radius_;
   double wheel_separation_;
   double max_wheel_speed_;
+  double cmd_vel_timeout_sec_;
   bool publish_tf_;
 
   // M_s (ileri kinematik) ve M_s^-1 (ters kinematik)
   Eigen::Matrix2d speed_conversion_;
   Eigen::Matrix2d speed_conversion_inv_;
+
+  // Watchdog zaman aşımı izleme durumu
+  rclcpp::Time last_cmd_time_;
+  bool has_active_cmd_{false};
 
   // Tekerlek odometrisi durum değişkenleri (odom frame'inde 2B pose)
   double x_{0.0};
@@ -56,6 +64,7 @@ private:
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_state_sub_;
   rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr wheel_cmd_pub_;
   rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr odom_pub_;
+  rclcpp::TimerBase::SharedPtr watchdog_timer_;
   std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
   rclcpp::node_interfaces::OnSetParametersCallbackHandle::SharedPtr param_cb_handle_;
 };

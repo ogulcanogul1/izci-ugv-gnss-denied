@@ -1,0 +1,20 @@
+twist_mux:
+  ros__parameters:
+    # ROS 2 Jazzy'de zorunlu: hem diff_drive_controller hem DifferentialController TwistStamped bekler
+    use_stamped: true
+    topics:
+      # Nav2 controller_server / velocity_smoother / behavior_server çıkışı (en düşük öncelik)
+      navigation:
+        topic: /cmd_vel_nav
+        timeout: 0.5
+        priority: 10
+      # PatrolActionServer otonom görev çıktısı (orta öncelik)
+      mission:
+        topic: /cmd_vel_mission
+        timeout: 0.5
+        priority: 50
+      # Operatör klavye / joystick teleop müdahalesi (en yüksek sürüş önceliği)
+      teleop:
+        topic: /cmd_vel_teleop
+        timeout: 0.5
+        priority: 100

@@ -16,4 +16,5 @@ __pycache__/
 
 # Personal / planning docs (never commit)
 ika_gnss_denied_proje_plani.md
+ika_v2_slam_nav2_proje_plani.md
 package_create.md

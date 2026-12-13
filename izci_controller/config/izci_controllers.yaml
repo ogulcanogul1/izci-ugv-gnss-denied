@@ -8,11 +8,11 @@ controller_manager:
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
 
-    # Bizim C++ kinematik kontrolcümüzün (Faz 4) [sağ, sol] rad/s komut göndereceği hız kontrolcüsü
+    # Özel C++ kinematik kontrolcümüzün [sağ, sol] rad/s komut göndereceği hız kontrolcüsü
     simple_velocity_controller:
       type: velocity_controllers/JointGroupVelocityController
 
-    # İsteğe bağlı referans kontrolcü (use_custom_controller:=false ile açılabilir)
+    # Üretim gerçek zamanlı diferansiyel kontrolcü (use_custom_controller:=false iken aktif)
     diff_drive_controller:
       type: diff_drive_controller/DiffDriveController
 
@@ -24,7 +24,7 @@ simple_velocity_controller:
       - wheel_right_joint
       - wheel_left_joint
 
-# Hazır referans diff_drive_controller parametreleri (İZCİ fiziksel sabitleriyle)
+# Üretim gerçek zamanlı diff_drive_controller parametreleri (İZCİ fiziksel sabitleriyle)
 diff_drive_controller:
   ros__parameters:
     # Sol ve sağ tahrik eklemlerinin URDF'deki tam adları
@@ -36,16 +36,26 @@ diff_drive_controller:
     # Odometri ve TF frame adları (REP-105 standardı)
     odom_frame_id: odom
     base_frame_id: base_footprint
+    # KRİTİK: odom -> base_footprint TF otoritesi yalnızca EKF'tedir
+    enable_odom_tf: false
     # Odometri yayın frekansı (Hz)
     publish_rate: 50.0
+    # EKF sensör füzyonu için sıfır olmayan poz ve hız kovaryans köşegenleri
+    pose_covariance_diagonal: [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
+    twist_covariance_diagonal: [0.002, 0.002, 0.001, 0.001, 0.001, 0.02]
     # ROS 2 Jazzy standardı: TwistStamped mesaj tipini kullan
     use_stamped_vel: true
     # Komut kesilirse aracın durma zaman aşımı (saniye)
     cmd_vel_timeout: 0.5
-    # Çizgisel ve açısal hız güvenlik sınırları (İZCİ tasarım sabitleri)
+    # Çizgisel hız ve ani patinajı önleyen ivme limitleri
     linear.x.has_velocity_limits: true
     linear.x.max_velocity: 1.2
     linear.x.min_velocity: -1.2
+    linear.x.has_acceleration_limits: true
+    linear.x.max_acceleration: 1.5
+    # Açısal hız ve ivme limitleri
     angular.z.has_velocity_limits: true
     angular.z.max_velocity: 2.0
     angular.z.min_velocity: -2.0
+    angular.z.has_acceleration_limits: true
+    angular.z.max_acceleration: 3.0

@@ -1,0 +1,15 @@
+bool save_plots
+string output_dir
+string scenario_tag
+---
+bool success
+float64 total_distance_m
+float64 elapsed_time_sec
+float64 ate_rmse_m
+float64 odom_ate_rmse_m
+float64 cross_track_rmse_m
+float64 min_obstacle_clearance_m
+uint32 collision_count
+uint32 recovery_count
+uint32 waypoints_completed
+string summary

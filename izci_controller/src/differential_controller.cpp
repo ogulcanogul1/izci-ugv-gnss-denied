@@ -1,6 +1,7 @@
 #include "izci_controller/differential_controller.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <functional>
 #include <geometry_msgs/msg/transform_stamped.hpp>
@@ -17,11 +18,14 @@ DifferentialController::DifferentialController(const rclcpp::NodeOptions & optio
   wheel_radius_ = declare_parameter<double>("wheel_radius", 0.080);
   wheel_separation_ = declare_parameter<double>("wheel_separation", 0.390);
   max_wheel_speed_ = declare_parameter<double>("max_wheel_speed", 25.0);
+  cmd_vel_timeout_sec_ = declare_parameter<double>("cmd_vel_timeout_sec", 0.5);
   publish_tf_ = declare_parameter<bool>("publish_tf", true);
 
-  if (wheel_radius_ <= 0.0 || wheel_separation_ <= 0.0 || max_wheel_speed_ <= 0.0) {
+  if (wheel_radius_ <= 0.0 || wheel_separation_ <= 0.0 ||
+    max_wheel_speed_ <= 0.0 || cmd_vel_timeout_sec_ <= 0.0)
+  {
     throw std::invalid_argument(
-            "wheel_radius, wheel_separation ve max_wheel_speed pozitif olmalidir!");
+            "wheel_radius, wheel_separation, max_wheel_speed ve cmd_vel_timeout_sec pozitif olmalidir!");
   }
 
   updateConversionMatrices();
@@ -54,6 +58,12 @@ DifferentialController::DifferentialController(const rclcpp::NodeOptions & optio
 
   // Dinamik odom -> base_footprint TF2 yayıncısı
   tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
+
+  // Watchdog zamanlayıcısı: 50 ms (20 Hz) periyotla komut zaman aşımını denetler
+  last_cmd_time_ = now();
+  watchdog_timer_ = create_wall_timer(
+    std::chrono::milliseconds(50),
+    std::bind(&DifferentialController::watchdogCallback, this));
 
   RCLCPP_INFO(
     get_logger(),
@@ -88,6 +98,27 @@ void DifferentialController::velocityCallback(
   std_msgs::msg::Float64MultiArray cmd_msg;
   cmd_msg.data = {right_cmd, left_cmd};
   wheel_cmd_pub_->publish(cmd_msg);
+
+  last_cmd_time_ = now();
+  has_active_cmd_ = (std::abs(right_cmd) > 1e-6 || std::abs(left_cmd) > 1e-6);
+}
+
+void DifferentialController::watchdogCallback()
+{
+  if (!has_active_cmd_) {
+    return;
+  }
+
+  const double elapsed = (now() - last_cmd_time_).seconds();
+  if (elapsed > cmd_vel_timeout_sec_) {
+    std_msgs::msg::Float64MultiArray stop_msg;
+    stop_msg.data = {0.0, 0.0};
+    wheel_cmd_pub_->publish(stop_msg);
+    has_active_cmd_ = false;
+    RCLCPP_WARN_THROTTLE(
+      get_logger(), *get_clock(), 2000,
+      "Watchdog: %.2f s boyunca /izci/cmd_vel gelmedi, tekerlekler durduruldu.", elapsed);
+  }
 }
 
 void DifferentialController::jointStateCallback(
@@ -198,6 +229,7 @@ rcl_interfaces::msg::SetParametersResult DifferentialController::parametersCallb
   double new_radius = wheel_radius_;
   double new_separation = wheel_separation_;
   double new_max_speed = max_wheel_speed_;
+  double new_timeout = cmd_vel_timeout_sec_;
   bool new_publish_tf = publish_tf_;
 
   for (const auto & param : parameters) {
@@ -222,6 +254,13 @@ rcl_interfaces::msg::SetParametersResult DifferentialController::parametersCallb
         return result;
       }
       new_max_speed = param.as_double();
+    } else if (param.get_name() == "cmd_vel_timeout_sec") {
+      if (param.as_double() <= 0.0) {
+        result.successful = false;
+        result.reason = "cmd_vel_timeout_sec pozitif (0'dan buyuk) olmalidir!";
+        return result;
+      }
+      new_timeout = param.as_double();
     } else if (param.get_name() == "publish_tf") {
       new_publish_tf = param.as_bool();
     }
@@ -230,6 +269,7 @@ rcl_interfaces::msg::SetParametersResult DifferentialController::parametersCallb
   wheel_radius_ = new_radius;
   wheel_separation_ = new_separation;
   max_wheel_speed_ = new_max_speed;
+  cmd_vel_timeout_sec_ = new_timeout;
   publish_tf_ = new_publish_tf;
   updateConversionMatrices();
 

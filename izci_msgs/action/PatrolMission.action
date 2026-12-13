@@ -1,0 +1,20 @@
+# Goal: Sıralı 2B hedefler (odom veya map çerçevesinde) ve sürüş limitleri
+string frame_id
+geometry_msgs/Point[] waypoints
+float64 max_linear_speed
+float64 goal_tolerance_m
+---
+# Result: Görev tamamlandığında veya iptal edildiğinde dönen özet
+bool success
+bool canceled
+uint32 waypoints_completed
+float64 total_distance_m
+float64 elapsed_time_sec
+string message
+---
+# Feedback: 10 Hz periyodik ilerleme bildirimi
+uint32 current_waypoint_index
+float64 distance_to_current_goal_m
+float64 total_distance_traveled_m
+float64 current_linear_speed_mps
+string status_text

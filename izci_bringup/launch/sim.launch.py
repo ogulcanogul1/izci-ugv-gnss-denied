@@ -29,16 +29,25 @@ def generate_launch_description():
     default_world_path = os.path.join(desc_share, 'worlds', 'flat_test.sdf')
     bridge_config_path = os.path.join(bringup_share, 'config', 'gz_bridge.yaml')
 
+    # Gazebo Harmonic dünya dosyası tam yolu
     world_arg = DeclareLaunchArgument(
         name='world',
         default_value=default_world_path,
         description='Absolute path to Gazebo Harmonic SDF world file',
     )
 
+    # Tahrik tekerlekleri yüzey sürtünme katsayısı
     terrain_mu_arg = DeclareLaunchArgument(
         name='terrain_mu',
         default_value='1.0',
         description='Drive wheel surface friction coefficient',
+    )
+
+    # 360 derece 2D GPU LiDAR sensörünü Xacro içinde etkinleştirir
+    enable_lidar_arg = DeclareLaunchArgument(
+        name='enable_lidar',
+        default_value='true',
+        description='Enable 360-degree 2D GPU LiDAR sensor on the mast',
     )
 
     robot_description = ParameterValue(
@@ -46,6 +55,7 @@ def generate_launch_description():
             'xacro ', default_model_path,
             ' is_sim:=true',
             ' terrain_mu:=', LaunchConfiguration('terrain_mu'),
+            ' enable_lidar:=', LaunchConfiguration('enable_lidar'),
         ]),
         value_type=str,
     )
@@ -98,6 +108,7 @@ def generate_launch_description():
         gz_resource_path,
         world_arg,
         terrain_mu_arg,
+        enable_lidar_arg,
         gazebo,
         robot_state_publisher,
         spawn_robot,

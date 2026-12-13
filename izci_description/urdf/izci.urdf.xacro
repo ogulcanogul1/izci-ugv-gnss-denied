@@ -1,14 +1,23 @@
 <?xml version="1.0"?>
 <robot name="izci_ugv" xmlns:xacro="http://www.ros.org/wiki/xacro">
 
+    <!-- Simülasyon (true) veya mock donanım (false) seçimi -->
     <xacro:arg name="is_sim" default="true"/>
+    <!-- Tahrik tekerlekleri zemin sürtünme katsayısı -->
     <xacro:arg name="terrain_mu" default="1.0"/>
+    <!-- 360° 2D GPU LiDAR sensörünü etkinleştirme bayrağı -->
+    <xacro:arg name="enable_lidar" default="true"/>
 
     <!-- Atalet makroları -->
     <xacro:include filename="$(find izci_description)/urdf/izci_inertial_macros.xacro"/>
 
     <!-- Ana mekanik yapı (link'ler, eklemler, geometri, atalet) -->
     <xacro:include filename="$(find izci_description)/urdf/izci_core.xacro"/>
+
+    <!-- 360° 2D Taktik GPU LiDAR (kule kamera üstü) -->
+    <xacro:if value="$(arg enable_lidar)">
+        <xacro:include filename="$(find izci_description)/urdf/izci_lidar.xacro"/>
+    </xacro:if>
 
     <!-- Gazebo Harmonic fizik ve sensör eklentileri (sadece simülasyonda aktif) -->
     <xacro:if value="$(arg is_sim)">

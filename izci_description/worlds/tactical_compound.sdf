@@ -1,0 +1,210 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="tactical_compound">
+    <!-- Fizik motoru zaman adımı: 1000 Hz kararlılık, gerçek zamanlı çarpan 1.0 -->
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <!-- Gazebo Harmonic zorunlu 5 çekirdek dünya eklentisi -->
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <!-- 2D GPU LiDAR ve kamera sensörleri için Ogre2 render motoru -->
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <!-- Yönlü güneş ışığı -->
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>4 3 18 0 0 0</pose>
+      <diffuse>0.9 0.88 0.82 1</diffuse>
+      <specular>0.18 0.18 0.15 1</specular>
+      <direction>-0.4 0.15 -0.9</direction>
+    </light>
+
+    <!-- Ana beton zemin (100x100 m, yüksek tutuş mu = 0.90) -->
+    <model name="compound_floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <surface><friction><ode><mu>0.90</mu><mu2>0.90</mu2></ode></friction></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>100 100</size></plane></geometry>
+          <material>
+            <ambient>0.22 0.23 0.25 1</ambient>
+            <diffuse>0.28 0.29 0.31 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Güney Çamurlu Devriye Koridoru (mu = 0.22 -> Loop Closure kayma testi için) -->
+    <model name="south_mud_strip">
+      <static>true</static>
+      <pose>0.0 -5.5 0.002 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>9.0 2.4 0.004</size></box></geometry>
+          <surface><friction><ode><mu>0.22</mu><mu2>0.22</mu2></ode></friction></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>9.0 2.4 0.004</size></box></geometry>
+          <material>
+            <ambient>0.34 0.22 0.12 1</ambient>
+            <diffuse>0.44 0.30 0.17 1</diffuse>
+            <specular>0.25 0.25 0.25 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Dış Çevre Duvarları (20.0 m x 16.0 m, iç alan x in [-9.9, +9.9], y in [-7.9, +7.9]) -->
+    <model name="outer_wall_north">
+      <static>true</static>
+      <pose>0.0 8.0 0.60 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>20.2 0.20 1.20</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>20.2 0.20 1.20</size></box></geometry><material><ambient>0.45 0.46 0.48 1</ambient><diffuse>0.55 0.56 0.58 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="outer_wall_south">
+      <static>true</static>
+      <pose>0.0 -8.0 0.60 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>20.2 0.20 1.20</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>20.2 0.20 1.20</size></box></geometry><material><ambient>0.45 0.46 0.48 1</ambient><diffuse>0.55 0.56 0.58 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="outer_wall_east">
+      <static>true</static>
+      <pose>10.0 0.0 0.60 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.20 16.0 1.20</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.20 16.0 1.20</size></box></geometry><material><ambient>0.45 0.46 0.48 1</ambient><diffuse>0.55 0.56 0.58 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="outer_wall_west">
+      <static>true</static>
+      <pose>-10.0 0.0 0.60 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.20 16.0 1.20</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.20 16.0 1.20</size></box></geometry><material><ambient>0.45 0.46 0.48 1</ambient><diffuse>0.55 0.56 0.58 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Merkez Komuta Avlusu: Doğu İç Duvarı + 0.72 m Taktik Dar Kapı (y in [-0.36, +0.36]) -->
+    <model name="inner_wall_east_upper">
+      <static>true</static>
+      <pose>3.5 1.73 0.60 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.20 2.74 1.20</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.20 2.74 1.20</size></box></geometry><material><ambient>0.38 0.42 0.36 1</ambient><diffuse>0.46 0.50 0.43 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="inner_wall_east_lower">
+      <static>true</static>
+      <pose>3.5 -1.73 0.60 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.20 2.74 1.20</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.20 2.74 1.20</size></box></geometry><material><ambient>0.38 0.42 0.36 1</ambient><diffuse>0.46 0.50 0.43 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Merkez Komuta Avlusu: Batı İç Duvarı + 0.96 m Ana Kapı (y in [-0.48, +0.48]) -->
+    <model name="inner_wall_west_upper">
+      <static>true</static>
+      <pose>-3.5 1.79 0.60 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.20 2.62 1.20</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.20 2.62 1.20</size></box></geometry><material><ambient>0.38 0.42 0.36 1</ambient><diffuse>0.46 0.50 0.43 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="inner_wall_west_lower">
+      <static>true</static>
+      <pose>-3.5 -1.79 0.60 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.20 2.62 1.20</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.20 2.62 1.20</size></box></geometry><material><ambient>0.38 0.42 0.36 1</ambient><diffuse>0.46 0.50 0.43 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Güney İç Duvarı (Kapalı -> Güney çamur koridorunu y in [-7.9, -3.1] aralığında tünel yapar) -->
+    <model name="inner_wall_south">
+      <static>true</static>
+      <pose>0.0 -3.0 0.60 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>7.20 0.20 1.20</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>7.20 0.20 1.20</size></box></geometry><material><ambient>0.38 0.42 0.36 1</ambient><diffuse>0.46 0.50 0.43 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Kuzey Simetrik İkiz Odalar Alt Duvarı (y = +3.0, iki simetrik 1.10 m kapı x = -1.75 ve x = +1.75) -->
+    <model name="inner_wall_north_left">
+      <static>true</static>
+      <pose>-2.95 3.0 0.60 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>1.30 0.20 1.20</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>1.30 0.20 1.20</size></box></geometry><material><ambient>0.38 0.42 0.36 1</ambient><diffuse>0.46 0.50 0.43 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="inner_wall_north_center">
+      <static>true</static>
+      <pose>0.0 3.0 0.60 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>2.40 0.20 1.20</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>2.40 0.20 1.20</size></box></geometry><material><ambient>0.38 0.42 0.36 1</ambient><diffuse>0.46 0.50 0.43 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="inner_wall_north_right">
+      <static>true</static>
+      <pose>2.95 3.0 0.60 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>1.30 0.20 1.20</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>1.30 0.20 1.20</size></box></geometry><material><ambient>0.38 0.42 0.36 1</ambient><diffuse>0.46 0.50 0.43 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Kuzey İkiz Odalar Bölme Duvarı (y in [3.0, 6.2] -> kuzeyde 1.70 m üst geçiş koridoru bırakır) -->
+    <model name="north_twin_divider">
+      <static>true</static>
+      <pose>0.0 4.6 0.60 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.20 3.20 1.20</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.20 3.20 1.20</size></box></geometry><material><ambient>0.38 0.42 0.36 1</ambient><diffuse>0.46 0.50 0.43 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Doğu koridorunda asimetri referansı için taktik konteyner sütunu -->
+    <model name="east_tactical_pillar">
+      <static>true</static>
+      <pose>7.2 -2.5 0.60 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.80 0.80 1.20</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.80 0.80 1.20</size></box></geometry><material><ambient>0.65 0.35 0.12 1</ambient><diffuse>0.80 0.45 0.16 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Kuzey-Batı köşede ana rota dışı 0.18 m alçak beton mantar (2B kesit körlüğü deneyi için) -->
+    <model name="low_bollard_3d_test">
+      <static>true</static>
+      <pose>-8.8 6.8 0.09 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.20</radius><length>0.18</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.20</radius><length>0.18</length></cylinder></geometry><material><ambient>0.85 0.70 0.10 1</ambient><diffuse>0.95 0.80 0.15 1</diffuse></material></visual>
+      </link>
+    </model>
+  </world>
+</sdf>

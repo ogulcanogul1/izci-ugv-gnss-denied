@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>izci_navigation</name>
+  <version>0.0.0</version>
+  <description>C++17 Lifecycle safety monitor, Nav2 global/local planner plugins, and BehaviorTree.CPP v4 nodes for IZCI UGV</description>
+  <maintainer email="ogulcanogul2701@gmail.com">Ogulcan</maintainer>
+  <license>MIT</license>
+
+  <!-- Derleme aracı bağımlılığı -->
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- ROS 2 Lifecycle, mesaj ve TF2 bağımlılıkları -->
+  <depend>rclcpp</depend>
+  <depend>rclcpp_components</depend>
+  <depend>rclcpp_lifecycle</depend>
+  <depend>lifecycle_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>visualization_msgs</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_geometry_msgs</depend>
+
+  <!-- Nav2 C++ plugin ve BehaviorTree.CPP v4.5+ bağımlılıkları -->
+  <depend>nav2_core</depend>
+  <depend>nav2_costmap_2d</depend>
+  <depend>nav2_util</depend>
+  <depend>nav2_msgs</depend>
+  <depend>nav2_behavior_tree</depend>
+  <depend>pluginlib</depend>
+  <depend>behaviortree_cpp</depend>
+  <depend>izci_msgs</depend>
+
+  <!-- Çalışma zamanı Nav2 yığını -->
+  <exec_depend>navigation2</exec_depend>
+  <exec_depend>nav2_bringup</exec_depend>
+
+  <!-- GoogleTest birim test bağımlılığı -->
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

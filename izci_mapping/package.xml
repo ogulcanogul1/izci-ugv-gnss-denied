@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>izci_mapping</name>
+  <version>0.0.0</version>
+  <description>C++17 probabilistic occupancy grid mapper, map_server, and slam_toolbox configuration for IZCI UGV</description>
+  <maintainer email="ogulcanogul2701@gmail.com">Ogulcan</maintainer>
+  <license>MIT</license>
+
+  <!-- Derleme aracı bağımlılığı -->
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- C++17 haritalama düğümü ve TF2 dönüşüm bağımlılıkları -->
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_geometry_msgs</depend>
+
+  <!-- Çalışma zamanı SLAM ve harita sunucusu bağımlılıkları -->
+  <exec_depend>slam_toolbox</exec_depend>
+  <exec_depend>nav2_map_server</exec_depend>
+  <exec_depend>nav2_lifecycle_manager</exec_depend>
+
+  <!-- GoogleTest birim test bağımlılığı -->
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

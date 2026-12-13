@@ -15,7 +15,15 @@ def generate_launch_description():
         description='Use Gazebo simulation clock if true',
     )
 
+    # EKF odom0 giriş topiği: v1.0 hata testlerinde /izci/odom_noisy, v2.0 üretimde /izci/odom_wheel
+    odom_topic_arg = DeclareLaunchArgument(
+        name='odom_topic',
+        default_value='/izci/odom_noisy',
+        description='Odometry topic fed into EKF odom0',
+    )
+
     use_sim_time = LaunchConfiguration('use_sim_time')
+    odom_topic = LaunchConfiguration('odom_topic')
     loc_share = get_package_share_directory('izci_localization')
     ekf_config_path = os.path.join(loc_share, 'config', 'ekf_gnss_denied.yaml')
 
@@ -44,13 +52,17 @@ def generate_launch_description():
         name='ekf_filter_node',
         parameters=[
             ekf_config_path,
-            {'use_sim_time': use_sim_time},
+            {
+                'use_sim_time': use_sim_time,
+                'odom0': odom_topic,
+            },
         ],
         output='screen',
     )
 
     return LaunchDescription([
         use_sim_time_arg,
+        odom_topic_arg,
         imu_republisher_node,
         kalman_yaw_filter_node,
         ekf_filter_node,

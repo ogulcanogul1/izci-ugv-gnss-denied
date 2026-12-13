@@ -347,4 +347,26 @@ TEST_F(DifferentialControllerTest, MidpointIntegrationBeatsEulerOnCurvedArc)
   EXPECT_NEAR(yaw, M_PI / 2.0, 1e-5);
 }
 
+TEST_F(DifferentialControllerTest, WatchdogZerosWheelsOnCommandTimeout)
+{
+  // İleri hız komutu gönderildiğinde tekerleklerin dönmeye başladığını doğrula
+  const auto initial_cmd = sendVelocityAndReceive(0.8, 0.0);
+  ASSERT_EQ(initial_cmd.size(), 2u);
+  EXPECT_NEAR(initial_cmd[0], 10.0, kTol);
+  EXPECT_NEAR(initial_cmd[1], 10.0, kTol);
+
+  // Komut akışı kesildiğinde 0.5 s timeout sonrası watchdog {0.0, 0.0} yayınlamalıdır
+  last_wheel_cmd_.reset();
+  const auto deadline = std::chrono::steady_clock::now() + 1500ms;
+  while (std::chrono::steady_clock::now() < deadline && !last_wheel_cmd_.has_value()) {
+    executor_.spin_some(20ms);
+    std::this_thread::sleep_for(10ms);
+  }
+
+  ASSERT_TRUE(last_wheel_cmd_.has_value()) << "Watchdog zaman asiminda sifirlama yayinlamadi!";
+  ASSERT_EQ(last_wheel_cmd_->size(), 2u);
+  EXPECT_NEAR((*last_wheel_cmd_)[0], 0.0, kTol);
+  EXPECT_NEAR((*last_wheel_cmd_)[1], 0.0, kTol);
+}
+
 }  // namespace
