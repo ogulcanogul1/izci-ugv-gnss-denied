@@ -1,0 +1,133 @@
+# İZCİ v2.0 Nav2 Ana Parametre Dosyası (ROS 2 Jazzy)
+# Not: Adım 10.1–10.3 ile planner_server, smoother_server ve costmap blokları kurulmuştur;
+# controller_server, behavior_server ve bt_navigator Faz 11–12'de eklenir.
+
+planner_server:
+  ros__parameters:
+    use_sim_time: true
+    # Beklenen global yeniden planlama frekansı (Hz)
+    expected_planner_frequency: 5.0
+    # Hem özel C++17 GridSearchPlanner hem endüstriyel SmacPlanner2D kayıtlıdır
+    planner_plugins: ["GridBased", "Smac2D"]
+
+    GridBased:
+      plugin: "izci_navigation::GridSearchPlanner"
+      # "bfs", "dijkstra" veya "astar"
+      algorithm: "astar"
+      # 1.0 = optimal kabul edilebilir Octile sezgisel ağırlığı
+      heuristic_weight: 1.0
+      # Koridor ortalaması için enflasyon maliyet çarpanı
+      cost_penalty_weight: 2.5
+      allow_unknown: true
+      use_eight_connected: true
+
+    Smac2D:
+      plugin: "nav2_smac_planner::SmacPlanner2D"
+      tolerance: 0.15
+      downsample_costmap: false
+      downsampling_factor: 1
+      allow_unknown: true
+      max_iterations: 1000000
+      max_on_approach_iterations: 1000
+      max_planning_time: 2.0
+      cost_travel_multiplier: 2.0
+      use_final_approach_orientation: false
+
+smoother_server:
+  ros__parameters:
+    use_sim_time: true
+    smoother_plugins: ["simple_smoother"]
+    simple_smoother:
+      plugin: "nav2_smoother::SimpleSmoother"
+      tolerance: 1.0e-10
+      max_its: 1000
+      do_refinement: true
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      # Küresel sabit çerçeve ve robot taban çerçevesi (REP-105)
+      global_frame: map
+      robot_base_frame: base_footprint
+      use_sim_time: true
+      # Güncelleme ve RViz2 yayın frekansları (Hz)
+      update_frequency: 2.0
+      publish_frequency: 1.0
+      # Harita ile birebir uyumlu 5 cm hücre çözünürlüğü
+      resolution: 0.05
+      # Keşfedilmemiş hücreleri (255) koru
+      track_unknown_space: true
+      # İZCİ 0.50 x 0.34 m dikdörtgen zırh ayak izi (r_inscribed = 0.170 m)
+      footprint: "[[0.25, 0.17], [0.25, -0.17], [-0.25, -0.17], [-0.25, 0.17]]"
+      # ROS 2 Jazzy :: sözdizimli katman sırası
+      plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
+
+      static_layer:
+        plugin: "nav2_costmap_2d::StaticLayer"
+        # /map Transient Local QoS ile senkronize olur
+        map_subscribe_transient_local: true
+
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: true
+        observation_sources: scan
+        scan:
+          topic: /scan
+          max_obstacle_height: 2.0
+          # Hareketli engelin eski izini ışın boyunca temizle
+          clearing: true
+          marking: true
+          data_type: "LaserScan"
+          raytrace_max_range: 10.0
+          raytrace_min_range: 0.12
+          obstacle_max_range: 8.0
+          obstacle_min_range: 0.12
+
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        # Üstel maliyet düşüş katsayısı (k_c = 3.0)
+        cost_scaling_factor: 3.0
+        # Şişirme yarıçapı (0.55 m > r_circumscribed 0.302 m)
+        inflation_radius: 0.55
+
+      always_send_full_costmap: true
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      # Yerel kayan pencere odom çerçevesinde çalışır (map sıçramalarından etkilenmez)
+      global_frame: odom
+      robot_base_frame: base_footprint
+      use_sim_time: true
+      # 10 Hz reaktif yerel maliyet güncellemesi
+      update_frequency: 10.0
+      publish_frequency: 5.0
+      rolling_window: true
+      width: 6
+      height: 6
+      resolution: 0.05
+      # İZCİ 0.50 x 0.34 m dikdörtgen zırh ayak izi
+      footprint: "[[0.25, 0.17], [0.25, -0.17], [-0.25, -0.17], [-0.25, 0.17]]"
+      plugins: ["obstacle_layer", "inflation_layer"]
+
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: true
+        observation_sources: scan
+        scan:
+          topic: /scan
+          max_obstacle_height: 2.0
+          clearing: true
+          marking: true
+          data_type: "LaserScan"
+          raytrace_max_range: 10.0
+          raytrace_min_range: 0.12
+          obstacle_max_range: 8.0
+          obstacle_min_range: 0.12
+
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 3.0
+        inflation_radius: 0.55
+
+      always_send_full_costmap: true

@@ -57,7 +57,32 @@ rclcpp_components_register_node(safety_monitor_component
   EXECUTABLE safety_monitor_node
 )
 
-install(TARGETS safety_monitor_component
+# C++17 nav2_core::GlobalPlanner Plugin (BFS / Dijkstra / A*)
+add_library(izci_grid_search_planner_plugin SHARED
+  src/grid_search_planner.cpp
+)
+target_include_directories(izci_grid_search_planner_plugin PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+)
+ament_target_dependencies(izci_grid_search_planner_plugin
+  rclcpp
+  rclcpp_lifecycle
+  nav2_core
+  nav2_costmap_2d
+  nav2_util
+  nav_msgs
+  geometry_msgs
+  pluginlib
+  tf2
+  tf2_ros
+)
+
+pluginlib_export_plugin_description_file(nav2_core planner_plugins.xml)
+
+install(TARGETS
+  safety_monitor_component
+  izci_grid_search_planner_plugin
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin
@@ -76,6 +101,9 @@ if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   ament_add_gtest(test_safety_monitor test/test_safety_monitor.cpp)
   target_link_libraries(test_safety_monitor safety_monitor_component)
+
+  ament_add_gtest(test_grid_search_planner test/test_grid_search_planner.cpp)
+  target_link_libraries(test_grid_search_planner izci_grid_search_planner_plugin)
 endif()
 
 ament_package()

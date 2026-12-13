@@ -1,0 +1,7 @@
+<library path="izci_grid_search_planner_plugin">
+  <class name="izci_navigation::GridSearchPlanner"
+         type="izci_navigation::GridSearchPlanner"
+         base_class_type="nav2_core::GlobalPlanner">
+    <description>Costmap2D-aware BFS, Dijkstra, and A* global planner plugin</description>
+  </class>
+</library>
