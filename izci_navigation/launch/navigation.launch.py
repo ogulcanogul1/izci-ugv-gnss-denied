@@ -6,7 +6,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import ComposableNodeContainer, LoadComposableNodes, Node
-from launch_ros.descriptions import ComposableNode
+from launch_ros.descriptions import ComposableNode, ParameterFile
 from nav2_common.launch import RewrittenYaml
 
 
@@ -56,11 +56,14 @@ def _launch_setup(context, *args, **kwargs):
     if planner_choice == 'izci_dijkstra':
         param_substitutions['algorithm'] = 'dijkstra'
 
-    configured_params = RewrittenYaml(
-        source_file=params_file,
-        root_key='',
-        param_rewrites=param_substitutions,
-        convert_types=True,
+    configured_params = ParameterFile(
+        RewrittenYaml(
+            source_file=params_file,
+            root_key='',
+            param_rewrites=param_substitutions,
+            convert_types=True,
+        ),
+        allow_substs=True,
     )
 
     lifecycle_nodes = [
@@ -79,7 +82,7 @@ def _launch_setup(context, *args, **kwargs):
             namespace='',
             package='rclcpp_components',
             executable='component_container_isolated',
-            parameters=[configured_params, {'autostart': autostart}],
+            parameters=[configured_params],
             output='screen',
         )
 

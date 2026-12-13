@@ -211,7 +211,10 @@ def _launch_setup(context, *args, **kwargs):
                 PythonLaunchDescriptionSource(
                     os.path.join(loc_share, 'launch', 'amcl.launch.py')
                 ),
-                launch_arguments={'use_sim_time': 'true'}.items(),
+                launch_arguments={
+                    'use_sim_time': 'true',
+                    'params_file': os.path.join(loc_share, 'config', 'amcl_gnss_denied.yaml'),
+                }.items(),
             )
         )
 
@@ -226,6 +229,7 @@ def _launch_setup(context, *args, **kwargs):
                 'autostart': 'true',
                 'planner': planner,
                 'controller': controller,
+                'params_file': os.path.join(nav_share, 'config', 'nav2_params.yaml'),
             }.items(),
         )
     )

@@ -39,7 +39,7 @@ def generate_launch_description():
             'use_sim_time': use_sim_time,
             'autostart': autostart,
             'node_names': ['safety_monitor'],
-            'bond_timeout': 4.0,
+            'bond_timeout': 0.0,
         }],
         output='screen',
     )

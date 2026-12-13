@@ -10,6 +10,8 @@ import sys
 import time
 
 from izci_msgs.srv import GetNavReport
+from lifecycle_msgs.msg import State
+from lifecycle_msgs.srv import GetState
 from nav2_msgs.action import NavigateToPose
 import rclpy
 from rclpy.action import ActionClient
@@ -22,15 +24,23 @@ class TacticalDemoRunner(Node):
     def __init__(self):
         super().__init__('tactical_demo_runner')
         self._nav_client = ActionClient(self, NavigateToPose, '/navigate_to_pose')
+        self._bt_state_client = self.create_client(GetState, '/bt_navigator/get_state')
         self._report_client = self.create_client(GetNavReport, '/izci/get_nav_report')
         self._last_fb_print = 0.0
 
     def wait_for_nav2(self, timeout_sec: float = 60.0) -> bool:
         deadline = time.monotonic() + timeout_sec
         while rclpy.ok() and time.monotonic() < deadline:
-            if self._nav_client.wait_for_server(timeout_sec=1.0):
-                return True
-            rclpy.spin_once(self, timeout_sec=0.1)
+            if self._nav_client.wait_for_server(timeout_sec=0.5) and \
+                    self._bt_state_client.wait_for_service(timeout_sec=0.5):
+                fut = self._bt_state_client.call_async(GetState.Request())
+                while rclpy.ok() and not fut.done() and time.monotonic() < deadline:
+                    rclpy.spin_once(self, timeout_sec=0.1)
+                if fut.done() and fut.result() is not None:
+                    if fut.result().current_state.id == State.PRIMARY_STATE_ACTIVE:
+                        return True
+            rclpy.spin_once(self, timeout_sec=0.2)
+            time.sleep(0.3)
         return False
 
     def send_goal_and_wait(self, x: float, y: float, timeout_sec: float = 120.0) -> bool:
