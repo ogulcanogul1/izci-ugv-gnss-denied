@@ -176,11 +176,12 @@ def _kill_proc_group(proc: subprocess.Popen):
             pass
 
 
-def run_single_scenario(sid: str, cfg: dict, out_dir: str) -> dict:
+def run_single_scenario(sid: str, cfg: dict, out_dir: str, gui: bool = False) -> dict:
     print(f'\n=== [{sid}] {cfg["name"]} ===', flush=True)
     cmd = [
         'ros2', 'launch', 'izci_bringup', 'izci_tactical_autonomy.launch.py',
-        'headless:=true', 'use_rviz:=false',
+        f'headless:={"false" if gui else "true"}',
+        f'use_rviz:={"true" if gui else "false"}',
     ] + cfg['launch_args']
 
     proc = subprocess.Popen(cmd, start_new_session=True)
@@ -285,6 +286,7 @@ def main():
     parser = argparse.ArgumentParser(description='IZCI v2.0 Purpose-Driven V&V Suite')
     parser.add_argument('--scenario', choices=list(SCENARIOS.keys()) + ['ALL'], default='ALL')
     parser.add_argument('--with-unit-tests', action='store_true', help='C++ GTest ve Pytestleri de çalıştır')
+    parser.add_argument('--gui', action='store_true', help='Gazebo ve RViz2 pencerelerini açarak canlı izle')
     parser.add_argument('--out-dir', default='src/izci_ugv/docs/results/nav_vv')
     args = parser.parse_args()
 
@@ -293,7 +295,7 @@ def main():
         unit_ok = run_unit_tests()
 
     selected = list(SCENARIOS.keys()) if args.scenario == 'ALL' else [args.scenario]
-    results = [run_single_scenario(sid, SCENARIOS[sid], args.out_dir) for sid in selected]
+    results = [run_single_scenario(sid, SCENARIOS[sid], args.out_dir, gui=args.gui) for sid in selected]
     save_outputs(results, args.out_dir)
 
     all_passed = unit_ok and all(r.get('passed') for r in results)
