@@ -33,7 +33,7 @@ Visualization Manager:
         Reliability Policy: Reliable
         Value: /map
     - Class: rviz_default_plugins/Map
-      Enabled: true
+      Enabled: false
       Name: GlobalCostmap
       Color Scheme: costmap
       Topic:
@@ -74,7 +74,7 @@ Visualization Manager:
         Reliability Policy: Best Effort
         Value: /scan
     - Class: rviz_default_plugins/GridCells
-      Enabled: true
+      Enabled: false
       Name: PlannerExplored
       Color: 100; 180; 255
       Topic:
