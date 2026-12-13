@@ -39,9 +39,22 @@ ament_target_dependencies(imu_republisher_node
   sensor_msgs
 )
 
+# REP-105 SE(2) çözücüsü ve alpha1..alpha4 odometri hareket modeli örnekleyicisi
+add_library(motion_model_sampler_lib src/motion_model_sampler.cpp)
+ament_target_dependencies(motion_model_sampler_lib
+  rclcpp
+  nav_msgs
+  geometry_msgs
+  tf2
+)
+
+add_executable(motion_model_sampler_node src/motion_model_sampler_main.cpp)
+target_link_libraries(motion_model_sampler_node motion_model_sampler_lib)
+
 install(TARGETS
   kalman_yaw_filter_node
   imu_republisher_node
+  motion_model_sampler_node
   DESTINATION lib/${PROJECT_NAME}
 )
 
@@ -65,6 +78,9 @@ if(BUILD_TESTING)
     sensor_msgs
     nav_msgs
   )
+
+  ament_add_gtest(test_motion_model test/test_motion_model.cpp)
+  target_link_libraries(test_motion_model motion_model_sampler_lib)
 endif()
 
 ament_package()
