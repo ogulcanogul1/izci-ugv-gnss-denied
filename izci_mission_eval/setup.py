@@ -32,6 +32,7 @@ setup(
             'patrol_action_server = izci_mission_eval.patrol_action_server:main',
             'rviz_scenario_director = izci_mission_eval.rviz_scenario_director:main',
             'nav_mission_evaluator = izci_mission_eval.nav_mission_evaluator:main',
+            'run_tactical_demo = izci_mission_eval.run_tactical_demo:main',
         ],
     },
 )
