@@ -190,7 +190,7 @@ def run_single_scenario(sid: str, cfg: dict, out_dir: str, gui: bool = False) ->
     result = {'id': sid, 'name': cfg['name'], 'passed': False}
 
     try:
-        if not client.wait_for_active_nav2(timeout_sec=60.0):
+        if not client.wait_for_active_nav2(timeout_sec=120.0 if gui else 60.0):
             result['error'] = 'Nav2 active timeout'
             return result
 
@@ -206,6 +206,8 @@ def run_single_scenario(sid: str, cfg: dict, out_dir: str, gui: bool = False) ->
         result.update(metrics)
         result['passed'] = passed
         print(f'  [SONUÇ {sid}] PASS={passed} | {metrics.get("summary", "")}', flush=True)
+        if gui:
+            input('  [GUI] Senaryo bitti. Pencereleri kapatıp devam etmek için Enter tuşuna bas...')
     finally:
         client.destroy_node()
         if rclpy.ok():
