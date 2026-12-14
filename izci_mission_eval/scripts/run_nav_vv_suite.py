@@ -168,20 +168,47 @@ def _kill_proc_group(proc: subprocess.Popen):
     try:
         pgid = os.getpgid(proc.pid)
         os.killpg(pgid, signal.SIGINT)
-        proc.wait(timeout=8)
+        proc.wait(timeout=12)
+        return
+    except subprocess.TimeoutExpired:
+        pass
     except Exception:
+        return
+
+    try:
+        pgid = os.getpgid(proc.pid)
+        os.killpg(pgid, signal.SIGTERM)
+        proc.wait(timeout=5)
+    except Exception:
+        # GPU/WSLg bağlamlarını bozmamak için zorla SIGKILL göndermeden önce
+        # yalnızca gerçekten takılı kalan süreçlere son çare olarak uygulanır.
         try:
-            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            if proc.poll() is None:
+                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
         except Exception:
             pass
 
 
 def _cleanup_stale_processes():
-    """Önceki oturumlardan kalmış olabilecek Gazebo / Nav2 süreçlerini temizler."""
-    for pat in ['gz sim', 'component_container_isolated', 'rviz2', 'parameter_bridge']:
-        subprocess.run(['pkill', '-9', '-f', pat], check=False,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    time.sleep(0.5)
+    """Önceki oturumlardan kalmış olabilecek süreçleri GPU/WSLg'yi bozmadan nazikçe (SIGTERM) kapatır."""
+    patterns = ['gz sim', 'component_container_isolated', 'rviz2', 'parameter_bridge']
+    any_killed = False
+    for pat in patterns:
+        res = subprocess.run(['pkill', '-TERM', '-f', pat], check=False,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if res.returncode == 0:
+            any_killed = True
+    if any_killed:
+        deadline = time.monotonic() + 5.0
+        while time.monotonic() < deadline:
+            still_alive = any(
+                subprocess.run(['pgrep', '-f', pat], check=False,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+                for pat in patterns
+            )
+            if not still_alive:
+                break
+            time.sleep(0.3)
 
 
 def run_single_scenario(

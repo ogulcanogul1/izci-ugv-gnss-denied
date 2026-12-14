@@ -108,10 +108,21 @@ def _terminate_launch(proc: subprocess.Popen):
     try:
         pgid = os.getpgid(proc.pid)
         os.killpg(pgid, signal.SIGINT)
-        proc.wait(timeout=8)
+        proc.wait(timeout=12)
+        return
+    except subprocess.TimeoutExpired:
+        pass
+    except Exception:
+        return
+
+    try:
+        pgid = os.getpgid(proc.pid)
+        os.killpg(pgid, signal.SIGTERM)
+        proc.wait(timeout=5)
     except Exception:
         try:
-            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            if proc.poll() is None:
+                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
         except Exception:
             pass
 

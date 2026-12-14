@@ -60,12 +60,18 @@ def generate_launch_description():
         executable='joint_state_publisher_gui',
     )
 
+    rviz_env = dict(os.environ)
+    if os.path.exists('/dev/dxg'):
+        rviz_env['LIBGL_ALWAYS_SOFTWARE'] = '1'
+        rviz_env['QT_X11_NO_MITSHM'] = '1'
+
     rviz_node = Node(
         package='rviz2',
         executable='rviz2',
         name='rviz2',
         output='screen',
         arguments=['-d', LaunchConfiguration('rviz_config')],
+        additional_env=rviz_env,
     )
 
     return LaunchDescription([

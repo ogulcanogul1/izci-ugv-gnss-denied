@@ -182,6 +182,11 @@ python3 src/izci_ugv/izci_mission_eval/scripts/run_nav_vv_suite.py --scenario AL
 
 # Interactive GUI Autonomy (Gazebo + AMCL + Nav2 + RViz2)
 ros2 launch izci_bringup izci_tactical_autonomy.launch.py
+
+# Proving Ground Field Test Matrix (PG-1..PG-6 + PG-FULL)
+python3 src/izci_ugv/izci_mission_eval/scripts/run_proving_ground.py --scenario ALL
+# Watch a single scenario live in RViz2:
+python3 src/izci_ugv/izci_mission_eval/scripts/run_proving_ground.py --scenario PG-5 --rviz
 ```
 
 ---
@@ -198,3 +203,25 @@ ros2 launch izci_bringup izci_tactical_autonomy.launch.py
 </p>
 
 All measured metrics and per-scenario JSON/Markdown reports are automatically saved under [`docs/results/nav_vv/`](docs/results/nav_vv/).
+
+---
+
+## Proving Ground Field Test Matrix (`PG-1`–`PG-6` & `PG-FULL`)
+
+Comprehensive field scenarios executed via `run_proving_ground.py` on [`worlds/proving_ground.sdf`](izci_description/worlds/proving_ground.sdf) ([full report](docs/results/proving_ground/proving_ground_report.md)):
+
+| Scenario | Waypoints | Replans | Recoveries | Max Pitch | ATE (m) | Collisions | Result |
+|---|---|---|---|---|---|---|---|
+| **PG-1:** Narrow Gate + Dynamic Barricade | `1/1` | `4` | `0` | `0.0°` | `0.101` | `0` | **PASS** |
+| **PG-2:** Dead-End Trap & Escape | `3/3` | `0` | `0` | `0.0°` | `0.099` | `0` | **PASS** |
+| **PG-3:** Mud Strip (`mu=0.20`) + Slalom | `3/3` | `0` | `0` | `1.32°` | `0.085` | `0` | **PASS** |
+| **PG-4:** 4.2° Ramp Climb, Plateau & Descent | `4/4` | `0` | `0` | `4.31°` | `0.482` | `0` | **PASS** |
+| **PG-5:** Moving Vehicle Crossing | `2/2` | `0` | `0` | `0.0°` | `0.478` | `0` | **PASS** |
+| **PG-6:** Safety Shield (`SafetyMonitor` Emergency Halt) | `0/1` *(halted safely)* | `0` | `5` | `0.0°` | `0.060` | `0` | **PASS** |
+| **PG-FULL:** Integrated Full Course | `7/10` | `5` | `40` | `2.82°` | `3.876` | `0` | **FAIL** |
+
+<p align="center">
+  <img src="docs/results/proving_ground/proving_ground_dashboard_en.png" alt="IZCI Proving Ground Dashboard" width="750"/>
+</p>
+
+> **Engineering Note:** All 6 isolated field tests passed with `0` collisions. In `PG-FULL`, the robot completed waypoints `1–7` and entered recovery loops at waypoint `8/10` (ramp descent) with `0` collisions due to accumulated mud-strip SLAM drift (`ATE 3.876 m`), `inflation_radius: 0.55 m`, and 2D LiDAR downward pitch seeing the guardrail at `0.35 m`.

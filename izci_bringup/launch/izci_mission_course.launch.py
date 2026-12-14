@@ -102,6 +102,10 @@ def _launch_setup(context, *args, **kwargs):
 
     if use_rviz:
         rviz_config = os.path.join(desc_share, 'rviz', 'gnss_denied_mission.rviz')
+        rviz_env = dict(os.environ)
+        if os.path.exists('/dev/dxg'):
+            rviz_env['LIBGL_ALWAYS_SOFTWARE'] = '1'
+            rviz_env['QT_X11_NO_MITSHM'] = '1'
         actions.append(
             TimerAction(
                 period=5.0,
@@ -111,6 +115,7 @@ def _launch_setup(context, *args, **kwargs):
                         executable='rviz2',
                         arguments=['-d', rviz_config],
                         parameters=[{'use_sim_time': True}],
+                        additional_env=rviz_env,
                         output='screen',
                     ),
                 ],

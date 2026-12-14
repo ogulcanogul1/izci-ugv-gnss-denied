@@ -111,7 +111,7 @@ controller_server:
       model_dt: 0.05
       batch_size: 1200
       vx_std: 0.20
-      wz_std: 0.40
+      wz_std: 0.90
       vx_max: 0.70
       vx_min: -0.25
       wz_max: 1.60
@@ -123,8 +123,13 @@ controller_server:
       motion_model: "DiffDrive"
       critics: [
         "ConstraintCritic", "CostCritic", "GoalCritic", "GoalAngleCritic",
-        "PathAlignCritic", "PathFollowCritic", "PathAngleCritic", "PreferForwardCritic"
+        "PathAlignCritic", "PathFollowCritic", "PathAngleCritic", "PreferForwardCritic",
+        "TwirlingCritic"
       ]
+      TwirlingCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 10.0
       ConstraintCritic:
         enabled: true
         cost_power: 1

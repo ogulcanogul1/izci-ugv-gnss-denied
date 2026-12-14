@@ -258,7 +258,13 @@ def _launch_setup(context, *args, **kwargs):
         ),
     ])
 
-    if use_rviz and not headless:
+    if use_rviz:
+        # WSL2/WSLg ortamında RViz2'nin D3D12 vGPU üzerinden Windows ekran kartı
+        # sürücüsünü çökertmesini (TDR) önlemek için yazılım render'a zorla.
+        rviz_env = dict(os.environ)
+        if os.path.exists('/dev/dxg'):
+            rviz_env['LIBGL_ALWAYS_SOFTWARE'] = '1'
+            rviz_env['QT_X11_NO_MITSHM'] = '1'
         post_drive_actions.append(
             Node(
                 package='rviz2',
@@ -266,6 +272,7 @@ def _launch_setup(context, *args, **kwargs):
                 name='rviz2',
                 arguments=['-d', rviz_config],
                 parameters=[{'use_sim_time': True}],
+                additional_env=rviz_env,
                 output='screen',
             )
         )

@@ -182,6 +182,11 @@ python3 src/izci_ugv/izci_mission_eval/scripts/run_nav_vv_suite.py --scenario AL
 
 # Etkileşimli GUI Otonomi (Gazebo + AMCL + Nav2 + RViz2)
 ros2 launch izci_bringup izci_tactical_autonomy.launch.py
+
+# Gerçek Saha Proving Ground Test Matrisi (PG-1..PG-6 + PG-FULL)
+python3 src/izci_ugv/izci_mission_eval/scripts/run_proving_ground.py --scenario ALL
+# Tek senaryoyu RViz2 ile canlı izlemek için:
+python3 src/izci_ugv/izci_mission_eval/scripts/run_proving_ground.py --scenario PG-5 --rviz
 ```
 
 ---
@@ -198,3 +203,25 @@ ros2 launch izci_bringup izci_tactical_autonomy.launch.py
 </p>
 
 Ölçülen tüm metrikler ve senaryo bazlı JSON/Markdown raporları otomatik olarak [`docs/results/nav_vv/`](docs/results/nav_vv/) altına kaydedilir.
+
+---
+
+## Proving Ground Saha Test Matrisi (`PG-1`–`PG-6` & `PG-FULL`)
+
+[`worlds/proving_ground.sdf`](izci_description/worlds/proving_ground.sdf) üzerinde `run_proving_ground.py` ile koşturulan kapsamlı saha senaryoları ([tam rapor](docs/results/proving_ground/proving_ground_report.md)):
+
+| Senaryo | Hedef | Replan | Kurtarma | Max Eğim | ATE (m) | Çarpışma | Sonuç |
+|---|---|---|---|---|---|---|---|
+| **PG-1:** Dar Kapı + Dinamik Barikat | `1/1` | `4` | `0` | `0.0°` | `0.101` | `0` | **PASS** |
+| **PG-2:** Çıkmaz Sokak Tuzağı & Geri Çıkış | `3/3` | `0` | `0` | `0.0°` | `0.099` | `0` | **PASS** |
+| **PG-3:** Çamur Şeridi (`mu=0.20`) + Slalom | `3/3` | `0` | `0` | `1.32°` | `0.085` | `0` | **PASS** |
+| **PG-4:** 4.2° Rampa Tırmanma, Plato & İniş | `4/4` | `0` | `0` | `4.31°` | `0.482` | `0` | **PASS** |
+| **PG-5:** Hareketli Araç Çapraz Geçişi | `2/2` | `0` | `0` | `0.0°` | `0.478` | `0` | **PASS** |
+| **PG-6:** Güvenlik Kalkanı (`SafetyMonitor` Acil Fren) | `0/1` *(kilitli duruş)* | `0` | `5` | `0.0°` | `0.060` | `0` | **PASS** |
+| **PG-FULL:** Entegre Tam Parkur | `7/10` | `5` | `40` | `2.82°` | `3.876` | `0` | **FAIL** |
+
+<p align="center">
+  <img src="docs/results/proving_ground/proving_ground_dashboard.png" alt="IZCI Proving Ground Dashboard" width="750"/>
+</p>
+
+> **Mühendislik Notu:** 6 izole saha testinin tamamı `0` çarpışmayla **PASS** almıştır. `PG-FULL` turunda araç ilk 7 hedefi geçtikten sonra çamur şeridinden biriken konum kayması (`ATE 3.876 m`) + `inflation_radius: 0.55 m` + 2D LiDAR'ın aşağı eğimli inişte korkuluğu `0.35 m` mesafede görmesi nedeniyle `HEDEF 8/10`'da kurtarma döngüsüne girerek `0` çarpışmayla zaman aşımında kalmıştır.
